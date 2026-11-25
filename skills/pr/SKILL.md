@@ -93,4 +93,4 @@ rolls them up (see global CLAUDE.md).
    - **No remote** (local-only repo): **preview** — print the title + body and write it to
      `PR_PREVIEW.md`. Say clearly it's a preview, not a real PR.
 
-6. **Report** the PR URL (or the preview path) and the title.
+6. **Report** the PR URL (or the preview path) and the title, and offer `/archive` to keep the run.
