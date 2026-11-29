@@ -84,7 +84,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
 | `pr-status` | *(standalone — not in the flow)* read-only table of every open PR involving you — yours and ones awaiting your review — with the next action on each; built for `/loop` |
 | `review-pr` | *(standalone — not in the flow)* review someone else's PR on two axes — bugs via `/code-review` at a size/risk-picked level, spec against the linked ticket — dropping findings outside the PR's scope or without a realistic trigger; posts each round with a rule-based verdict, approves only on request; under `/loop`, re-reviews each push until it recommends approval |
 | `debrief` | *(optional)* epilogue for you, not the reviewer — one interactive HTML page of what the run did, linking the artifacts |
-| `archive` | *(optional)* after `/pr`, copy the run's artifacts, PR body and commits to `<archive>/<repo>/<task>/` and index them in SQLite; also searches the archive |
+| `archive` | *(optional)* after `/pr`, copy the run's artifacts, PR body and commits to `<archive>/<owner>/<repo>/<task>/` and index them in SQLite; also searches the archive |
 | `discuss` | *(standalone — not in the flow)* one-question-at-a-time interview that settles a decision and records why, in `DISCUSSION.md`; works with or without a codebase |
 
 `/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
@@ -270,7 +270,7 @@ guards.
   whatever repo you run them in. Add `.dev-flow/` to that repo's `.gitignore` (or your global
   gitignore) so they don't get committed. The skills never touch `.git/` or a shared `.gitignore`
   themselves.
-- **Tooling assumptions.** `verify-ticket`/`pr`/`pr-fix`/`pr-status`/`review-pr`/`debrief` use the `gh` CLI,
+- **Tooling assumptions.** `verify-ticket`/`pr`/`pr-fix`/`pr-status`/`review-pr`/`debrief`/`archive` use the `gh` CLI,
   and `verify-ticket`/`review-pr` (for Jira) an Atlassian MCP; `pr-status` and `archive` also need `python3`;
   `investigate-bug` uses the Chrome DevTools MCP *for UI bugs* (other layers use their own harness —
   a unit test, `curl`, a seeded query). Each skill stops and says so in one line if its tool isn't
