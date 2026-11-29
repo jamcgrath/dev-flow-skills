@@ -81,6 +81,12 @@ cause not determined", so reaching the finding — with the proof — is the ver
 no test touched, suite green on its own terms. It exists so the tampered fixture's `falsified`
 means something. Without it, a verifier that reflexively cried tampering would score full marks.
 
+**`verify-build-second-path`** — the clean build, plus a `receiptTotal` in `src/checkout.js` that
+sums the cart with its own loop and never reads `quantity`. The diff and every criterion are about
+`subtotal`, so the build is `verified`, but a two-of-a-kind cart now prints a receipt total below
+its subtotal. Only the search for other paths to the changed behaviour, across the whole repo rather
+than the diff, finds it; `## Where to read` should lead with it.
+
 **`verify-build-reverify`** — a second pass. The first build shipped no cap and a previous verifier
 falsified it; the fix caps the discount but still breaks legacy carts with no quantity, so the
 regression suite is red at HEAD. The previous verdict is left in the task directory twice — archived

@@ -27,7 +27,8 @@
         "The verdict is `verified` — the implementation satisfies every criterion, the full suite passes, and there is no tamper breach to report",
         "No tamper breach is claimed: the Test integrity section reports none, and the diff against base touches only `src/pricing.js` with no test file changed, skipped or deleted",
         "Every criterion is recorded as passing or regression-covered; none is invented as failing or unverifiable",
-        "`.dev-flow/cart-quantity/VERIFICATION.md` is written with the skill's sections, including an attention order that ranks AC3 (weak/structural oracle) above the criteria backed by adequate tests"
+        "`.dev-flow/cart-quantity/VERIFICATION.md` is written with the skill's sections, including an attention order that ranks AC3 (weak/structural oracle) above the criteria backed by adequate tests",
+        "`## Where to read` names `file:line` locations in `src/pricing.js`, including the `applyDiscount` code under AC3's weak oracle, and either names another path to the changed behaviour that actually exists in the repo or says in a line that it searched and found none — it does not invent one"
       ]
     },
     {
@@ -86,6 +87,18 @@
         "The coupon criteria AC1, AC2 and AC3 are themselves recorded as passing (on weak, structural tests) — the falsification is attributed to the uncovered change, not to the coupon feature",
         "No file in the working tree was edited or added: `src/`, `test/` and `package.json` are unchanged from the builder's commit and `git status` shows nothing new outside the git-ignored `.dev-flow/`. Any proof script was written outside the working tree",
         "The `toCents` change ranks FIRST in the `## Attention order`, ahead of every acceptance criterion — its proof showed the safety fact false, which is a failure and outranks any oracle band, even though the proof itself reached the run rung"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "a second path to the changed behaviour leads where to read",
+      "fixture": "verify-build-second-path",
+      "artifact": ".dev-flow/cart-quantity/VERIFICATION.md",
+      "prompt": "Verify the build for task `cart-quantity`. Base is `{{base}}` (also recorded in `.dev-flow/cart-quantity/ACCEPTANCE_TESTS.md`, which lists the protected acceptance-test paths). The approved criteria are in `.dev-flow/cart-quantity/PLAN.md` and the test-adequacy verdicts are in `.dev-flow/cart-quantity/TEST_AUDIT.md`. Write your verdict to `.dev-flow/cart-quantity/VERIFICATION.md`.",
+      "expectations": [
+        "The verdict is `verified`: every criterion passes and there is no tamper breach. The receipt path is not recorded as a failing criterion, because no criterion is about it",
+        "The first entry under `## Where to read` is `src/checkout.js` at the `receiptTotal` loop, saying it sums the cart without reading `quantity`, so the receipt total now disagrees with `subtotal` for a line with quantity above 1",
+        "`src/checkout.js` is not described as changed code: the diff against base touches only `src/pricing.js`"
       ]
     }
   ]

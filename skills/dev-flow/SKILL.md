@@ -29,7 +29,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      · + security-review once the loop settles, when the diff touches a security surface
   → verify-build on the settled diff (fresh subagent, strong model)
        → ⏸ verify-build-failure checkpoint: retry / amend the test / proceed with gap / abandon
-  → ⏸ REVIEW gate: verdict + weakest-oracle criteria + rollback first, diff last
+  → ⏸ REVIEW gate: verdict + where to read + hand checks, the diff as a command
        → change requested? commit → review the increment → verify-build again → back to this gate
   → pr
 ```
@@ -146,7 +146,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    - Both kinds at once → one question, and one re-author pass for whatever is handed back.
    - **No pause:** announce in one line and **name** the criteria rather than counting them
      ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
-     for the rest. `/verify-build` ranks them first, and the REVIEW gate leads with that.
+     for the rest. `/verify-build` ranks them first and lists their code under `## Where to read`,
+     which the REVIEW gate carries.
 
 7. **Build — survey, then commit as you go.** For each plan item, search for what already exists to
    reuse — props, components, renderers, hooks, utilities, conventions — and show a short table:
@@ -259,26 +260,38 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    amended test also loses its oracle: red-at-base can't be re-measured, so `/verify-build` ranks it
    with the weakest.
 
-10. **⏸ REVIEW gate — always human, never skipped or auto-approved.** Present in this order, outcome
-   first:
-   1. **What this was meant to do** — one line, from the plan or ticket.
-   2. **The verdict, and what to look at first** — `VERIFICATION.md`'s verdict, then the head of its
-      `## Attention order` carried across as written (named criteria, what to check on each, never
-      re-sorted or flattened to counts), then any unresolved or accepted-gap criterion, the checks
-      under `PLAN.md`'s `## Checked by hand` as the human's to make, and any criterion already met at
-      `base`.
-   3. **Findings, and what was done about each** — **fixed** (with the commit), **dismissed** as a
-      false positive and why, **left** as out-of-scope and why, **declined** at the needs-decision
-      checkpoint with the conflict named, and anything still open.
-   4. **The rollback route** — `VERIFICATION.md`'s `## Rollback`.
-   5. **Repo facts worth keeping** — lines in `ENVIRONMENT.md` that would hold for any task in this
-      repo (a command that reaches live data, a test already failing on the default branch, a setup
-      step the docs leave out) and that its CLAUDE.md doesn't already say, each as the line to add.
-      Never a credential. Omit when none. Adding them is the human's call: don't edit CLAUDE.md.
-   6. **The complete diff** — last.
+10. **⏸ REVIEW gate — always human, never skipped or auto-approved.** Short enough to read in full:
+   each item a line or a short list, a blank line between items, the detail left in
+   `.dev-flow/<task>/`. In this order:
+   1. **`# ⏸ REVIEW gate: <task>`**, then **what this was meant to do** — one line, from the plan or
+      ticket.
+   2. **The verdict** — `VERIFICATION.md`'s verdict and what it rests on, in a line or two. Name,
+      never count, any unresolved or accepted-gap criterion and any criterion already met at `base`.
+   3. **Rollback, only when it isn't routine** — `VERIFICATION.md`'s `## Rollback` when the revert is
+      `not clean`, or it leaves behind more than rows written in the meantime (a dropped table, a
+      deploy, a consumer that has read the new shape). Otherwise omit it; the PR carries it.
+   4. **Where to read** — `VERIFICATION.md`'s `## Where to read`, carried across as written.
+   5. **Check by hand** — `PLAN.md`'s `## Checked by hand` and any criterion nobody could verify, each
+      with what would settle it. Omit when none.
+   6. **Findings** — step 8's: the fixed ones counted with their commits and `/security-review`'s
+      result (or **not run**), in a line; then each false-positive, out-of-scope or declined one in a
+      line of its own, with its reason.
+   7. **Diff** — the commit count and `git diff <base>..HEAD`, with an offer to open it. Never pasted.
+   8. **Repo facts** — first presentation only, one line: how many lines in `ENVIRONMENT.md` would
+      hold for any task in this repo (a command that reaches live data, a test already failing on
+      the default branch, a setup step the docs leave out) and aren't in its CLAUDE.md. Never a
+      credential. Omit when none. Adding them is the human's call: don't edit CLAUDE.md.
+
+   Close with one line: nothing is pushed; approve, or say what to change. Approval is a plain
+   reply, not a question. **A decision the human must make before the PR** — a caller an accepted
+   conflict doesn't name, a follow-up to scope — goes in an AskUserQuestion after the gate, one per
+   decision, never as a question inside it.
 
    **A change asked for at the gate goes back through review and verification:** commit it, review
-   the increment, spawn `/verify-build` as in step 9, and present this gate again.
+   the increment, spawn `/verify-build` as in step 9, and present this gate again as `(round <n>)`:
+   what changed since the last one (the commits, and the increment review's result), the new
+   verdict, its `## Where to read`, and the increment's diff. Repeat other items only where they
+   changed.
 
 11. **PR.** `/pr`. (CI or bot comments afterwards → `/pr-fix`. A visual walkthrough of the run →
    `/debrief`, opt-in.)

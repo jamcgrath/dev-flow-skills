@@ -110,6 +110,9 @@ inline.
    1. <criterion> — oracle: none | weak (structural|manufactured) | adequate
       reach: <N files, M dirs[, fan-in]> — <what to look at>
 
+   ## Where to read   (3–5 places a human should open, most consequential first)
+   - <path:line[-line]> — <why, in one line>
+
    ## Rollback
    - revert: clean | not clean — <the range, or what blocks it>
    - leaves behind: none | <irreversible side effects a revert does not undo>
@@ -174,6 +177,18 @@ inline.
      changed files' fan-in; otherwise estimate, and say so.
 
    Give each ranked line **what to look at**, not just its position.
+
+   **`## Where to read` — the code a human reviewer should open.** The Attention order ranks
+   criteria; this names locations, from three sources, most consequential first:
+   - **Other paths to the same behaviour.** From each criterion's behaviour, search the whole repo,
+     not just the diff, for routes, handlers, proxies or writers that serve it — a second handler for
+     the same request, another writer of the same field, a consumer of a changed export whose result
+     now differs. One the change should have covered and didn't leads the list.
+   - **The code under a `none` or `weak` oracle**, with the hole in a clause.
+   - **Uncovered changes proven only by assertion, citation or reasoning.**
+   Searched and found no other path → say so in one line, naming what you searched; never pad the
+   list. Like the rank, it's presentation: an entry doesn't move the verdict, and a fact that shows a
+   criterion fails goes under `## Criteria`.
 
    **`## Rollback` — how the change comes back out.**
    - **revert** — `clean` when reverting the whole branch, `git revert <branch point>..HEAD` with the
