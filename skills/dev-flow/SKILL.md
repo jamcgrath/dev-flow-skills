@@ -294,7 +294,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    changed.
 
 11. **PR.** `/pr`. (CI or bot comments afterwards → `/pr-fix`. A visual walkthrough of the run →
-   `/debrief`, opt-in. Keeping the run searchable → `/archive`, opt-in.)
+   `/debrief`, opt-in.)
 
 ## Guards
 - **Three subagents, no more.** `Explore` for recon, `/audit-tests`, `/verify-build` — each buys a

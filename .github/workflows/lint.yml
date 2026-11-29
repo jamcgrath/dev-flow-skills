@@ -24,8 +24,5 @@ jobs:
       - name: Test the private-terms guard
         run: node --test scripts/lib/private-terms-test.js
 
-      - name: Test the archive script
-        run: python3 -m unittest skills/archive/archive_test.py
-
       - name: Validate skills and cross-references
         run: node scripts/validate-skills.js
