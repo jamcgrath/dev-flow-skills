@@ -56,7 +56,7 @@ flowchart TD
 
     STOP(["stop · report why<br/>no PR"]):::human
 
-    RG["🛑 REVIEW gate — ALWAYS HUMAN<br/>hard stop · nothing pushes until approved<br/>verdict + weakest-oracle criteria + rollback route first, diff last"]:::human --> PR
+    RG["🛑 REVIEW gate — ALWAYS HUMAN<br/>hard stop · nothing pushes until approved<br/>verdict + where to read + hand checks · diff as a command"]:::human --> PR
     RG -->|"change requested:<br/>commit → review the increment"| CR
 
     PR([/pr · push + PR]):::start
@@ -86,8 +86,8 @@ flowchart TD
 - **A `weak` (red-by-absence) audit verdict — unavoidable for a net-new pure symbol — does not fire
   the audit-gap pause,** and neither does a test-quality defect such as a mutation survivor. Both
   ride forward as a softer verified; and because it never stops the flow,
-  it is exactly what `verify-build`'s attention order ranks to the top, so the REVIEW gate leads with
-  it by name rather than burying it in a count.
+  it is exactly what `verify-build`'s attention order ranks to the top, and its code is listed under
+  where to read, so the REVIEW gate names it rather than burying it in a count.
 - **The REVIEW gate is the load-bearing one.** It is never skipped and never auto-approved, so
   nothing reaches a remote unreviewed. A hands-off variant of this flow is a different plugin —
   [`auto-flow-skills`](https://github.com/jamcgrath/auto-flow-skills) — not a mode of this one.

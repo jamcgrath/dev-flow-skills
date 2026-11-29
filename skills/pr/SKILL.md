@@ -46,6 +46,7 @@ rolls them up (see global CLAUDE.md).
    ### Verification       ← include this whole block ONLY if .dev-flow/<task>/VERIFICATION.md exists
    **Verdict:** verified | couldn't-verify | falsified — <one-line reason>  (LLM judgment in fresh context, not ground truth)
    **Look here first:** <head of VERIFICATION.md's Attention order — the weakest-oracle, widest-reach criteria, NAMED, each with what to check>
+   **Where to read:** <VERIFICATION.md's `## Where to read`, as written — file:line, why>   ← ONLY if that section exists
    **Test integrity:** <tests added / changed / removed; surface any tamper breach loudly>
    **Test adequacy:** <from TEST_AUDIT.md — N adequate / N weak / N inadequate; inadequate criteria are unverifiable, weak = red-by-absence only>
 

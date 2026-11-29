@@ -55,7 +55,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
        → ⏸ verify-build-failure checkpoint: retry build / amend the test (base held still) /
                                              proceed with gap noted / abandon
   → ⏸ REVIEW gate — human sanity-check before the PR  (ALWAYS human, never auto-approved;
-       leads with the verdict + the weakest-oracle criteria + the rollback route, diff last)
+       short: the verdict, where to read, the hand checks, the diff as a command)
        → change requested? commit → review the increment → /verify-build again → back to the gate
   → /pr                 (bots/CI after → /pr-fix)
   → [debrief]           optional epilogue — an interactive HTML page of what the run did
@@ -223,10 +223,12 @@ guards.
 - **The review gate is ranked, not just assembled.** `verify-build` doesn't only return a verdict — it
   sorts the criteria **weakest oracle first, widest reach breaking the tie** (oracle strength comes from
   `audit-tests`' adequate/weak/inadequate grade, reach from the diff's per-file churn and, where the
-  project exposes an import graph, the changed files' fan-in). The REVIEW gate and the PR body then lead
-  with that order — intent, verdict, the named criteria to check first, the findings, the rollback
-  route, and the complete diff **last**, still available but no longer the lead. The counts (`N adequate
-  / N weak`) stay as supporting detail: they say how much was checked, never *where to look*. This
+  project exposes an import graph, the changed files' fan-in). The PR body leads with that order.
+  `verify-build` also lists **where to read**: the code a reviewer should open, led by any other path
+  to the same behaviour that the diff didn't touch, then the code under the weakest oracles. The
+  REVIEW gate is kept short enough to read in full — intent, verdict, where to read, what to check by
+  hand, the findings in a line, the diff as a command — and the full ranking stays in
+  `VERIFICATION.md`. The counts (`N adequate / N weak`) stay as supporting detail: they say how much was checked, never *where to look*. This
   matters most for the criteria that don't stop the flow — a `weak`, red-by-absence test rides forward
   without a pause by design, so without a rank the thinnest oracle in the change arrives as the quietest
   line on the page.
