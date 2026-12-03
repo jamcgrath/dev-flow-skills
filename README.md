@@ -42,10 +42,12 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                        accept it as a hand check), plan, WAIT FOR APPROVAL
   → branch off default (if needed)
   → /author-acceptance-tests (commits the tests = base) → /audit-tests
-       → ⏸ audit-gap checkpoint (only a test that cannot do its job — *inadequate*/always-green
-                                  or *unsatisfiable*/never-green; weak + quality defects ride
-                                  forward): proceed anyway / strengthen / already met /
-                                  rewrite or retire
+       → the audit's `auto` fixes (no criterion or expected value changes): applied, re-audited,
+                                  one round
+       → ⏸ audit-gap checkpoint (only a test that cannot do its job and needs a human's call —
+                                  *inadequate*/always-green or *unsatisfiable*/never-green; weak +
+                                  unfixed quality defects ride forward): proceed anyway / strengthen /
+                                  already met / rewrite or retire
   → build + /commit each change
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left
        → ⏸ needs-decision checkpoint: a fix that contradicts the agreed bar —

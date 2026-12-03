@@ -98,7 +98,9 @@ manifest; you don't implement the feature.
    - **Record the commit's sha as `base`** in the manifest; `/verify-build` can't recompute it.
    - **Re-invoked to strengthen, rewrite or retire flagged tests:** revise those files in place, or
      delete a retired one, drop it from the protected list and record its criterion
-     `unverifiable — retired at audit`. Run the check above, commit as
+     `unverifiable — retired at audit`. An `auto` fix from `TEST_AUDIT.md` is applied as written and
+     no further; one that turns out to need a changed expectation goes back to `/dev-flow`
+     unapplied. Run the check above, commit as
      `Strengthen acceptance tests for <task>`, and **overwrite `base` with the new sha** — otherwise
      the revised tests read as tampering in `git diff <base>`.
    - Unborn branch or can't commit → record each file's path and content hash in the manifest
@@ -107,8 +109,8 @@ manifest; you don't implement the feature.
 5. **Write the manifest `.dev-flow/<task>/ACCEPTANCE_TESTS.md`** — the protected set the builder and
    `/verify-build` read. Record your *expectation* per criterion, never an adequacy verdict. The
    `Test catalog` has one line per test function, so a criterion split across surfaces shows each test.
-   `## Approved test amendment (post-build)`, `## Accepted at audit` and `## Already met at base`
-   stay out of your draft: `/dev-flow` writes them when a human decides one.
+   `## Approved test amendment (post-build)`, `## Accepted at audit`, `## Already met at base` and
+   `## Fixed at audit` stay out of your draft: `/dev-flow` writes them.
    ```
    ## Base commit
    <sha of the "Add acceptance tests" commit — /verify-build diffs against this>
@@ -144,8 +146,9 @@ manifest; you don't implement the feature.
 
 ## Guards
 - **A fixed bar.** Never re-author or relax tests to match what got built. Before the build,
-  `/dev-flow` may re-invoke you to strengthen, rewrite or retire a flagged test; after it, a change to
-  a protected test is an amendment a human approves, never yours.
+  `/dev-flow` may re-invoke you to apply the audit's `auto` fixes, or to strengthen, rewrite or retire
+  a test a human sent back; after it, a change to a protected test is an amendment a human approves,
+  never yours.
 - **Never overclaim a11y.** A clean automated scan covers a fraction of WCAG; say what it doesn't
   prove under Residual gaps.
 - **Fail closed.** Criteria too thin to derive any test → record them all `unverifiable` and say so;

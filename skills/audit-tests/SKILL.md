@@ -1,6 +1,6 @@
 ---
 name: audit-tests
-description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable), and names assertion holes found by mutation. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
+description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable), and names assertion holes found by mutation, and tags each fix it proposes auto (changes no criterion or expected value) or ask. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
 ---
 
 # audit-tests
@@ -8,8 +8,9 @@ description: Audit just-authored acceptance tests before the build, as a fresh s
 Checks the acceptance tests are worth running before the build trusts them. They are committed
 before the feature exists (`base`), so a real test for new behaviour must **fail at `base`** — and
 fail on an assertion, not merely because something is missing. You judge the tests, not the code
-(there is no code yet), and you never fix them: `/dev-flow` decides what happens with a gap. You run
-fresh because the tests' author must not grade them.
+(there is no code yet), and you never fix them. You propose a fix for each gap and say whether it
+needs a human; `/dev-flow` applies the ones that don't. You run fresh because the tests' author must
+not grade them, nor judge whether its own fix moves the bar.
 
 ## Steps
 
@@ -60,28 +61,42 @@ fresh because the tests' author must not grade them.
    `adequate`. Name each one, and name what you did **not** mutate: a partial sweep reported as clean
    is worse than none.
 
-5. **Write `.dev-flow/<task>/TEST_AUDIT.md`:**
+5. **Propose a fix for each finding, tagged `auto` or `ask`.** A finding is an `inadequate` test,
+   an `unsatisfiable` one, or a test-quality defect. `/dev-flow` applies `auto` fixes without asking
+   anyone, so the tag is the judgment that matters.
+   - **`auto`** — the fix tightens the test without changing what it expects: routing the call
+     through the real entry point, a fixture the real code path would produce, an assertion on the
+     value the criterion names, one that kills a mutation survivor. No existing expectation changes,
+     and any expected value the fix adds is cited from the criterion's text or from behaviour at
+     `base`. For an `inadequate` test, name the defect that keeps it from reaching the behaviour.
+   - **`ask`** — everything else: an `inadequate` test with no defect you can name (the behaviour may
+     already exist at `base`, which is a human's call), a fix that changes an existing expectation or
+     adds a value you can't cite, and every `unsatisfiable` test (its rewrite changes what is
+     asserted).
+   - `weak` and `not run` tests get no tag; they are announced, not fixed.
+
+6. **Write `.dev-flow/<task>/TEST_AUDIT.md`:**
    ```
    ## Per criterion
-   - <criterion> · new · test <name> · adequate | weak (structural|manufactured) | inadequate [· UNSATISFIABLE] — <evidence>
+   - <criterion> · new · test <name> · adequate | weak (structural|manufactured) | inadequate [· UNSATISFIABLE] — <evidence> [· auto|ask: <fix, in a line>]
    - <criterion> · preserved · regression-covered (no red-at-base test expected)
    - <criterion> · new · test <name> · not run — reaches live data
 
    ## Test-quality defects (omit if none)
-   - <test> · mutation survivor | false-fail risk | wired-untested — <the hole, in a line>
+   - <test> · mutation survivor | false-fail risk | wired-untested — <the hole, in a line> · auto|ask: <fix>
    - not mutated: <tests or areas the sweep did not cover>
 
    ## Unsatisfiable tests (no conforming build can pass these — omit if none)
    - <test> — <the demonstration that no correct build satisfies it> · as-written | rendered by <the
-     decision that made it impossible>
+     decision that made it impossible> · ask: <rewrite or retire, in a line>
 
    ## Summary
-   adequate: N · weak: N · inadequate: N · unsatisfiable: N · not run: N · quality defects: N
+   adequate: N · weak: N · inadequate: N · unsatisfiable: N · not run: N · quality defects: N · auto fixes: N · ask: N
    criteria with no adequate test: <list>
    ```
 
 ## Guards
-- **Detect and flag only.** Never edit or regenerate a test to make it red — a bolted-on assertion
-  on a missing symbol only manufactures a weak red. Strengthening is decided at `/dev-flow`'s
-  checkpoint, by a human.
+- **Detect, flag and propose — never edit.** Never edit or regenerate a test yourself; `/dev-flow`
+  applies your `auto` fixes and leaves the rest to a human. Never propose bolting an assertion onto
+  a missing symbol: it only manufactures a weak red.
 - **Non-interactive.** Never pause for input; write the file and return.

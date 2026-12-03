@@ -21,8 +21,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
        → ⏸ PLAN gate: decisive forks + conflicts + hand checks, plan, WAIT FOR APPROVAL
   → branch off default (if needed) · persist PLAN.md
   → author-acceptance-tests → commit (= base) → audit-tests
-       → ⏸ audit-gap checkpoint (inadequate or unsatisfiable): proceed / strengthen / already met /
-                                                                  rewrite-or-retire
+       → audit's auto fixes (no criterion or expected value changes): apply → re-audit, one round
+       → ⏸ audit-gap checkpoint (inadequate with an ask fix, unsatisfiable, or either still there
+                                  after the round): proceed / strengthen / already met / rewrite-or-retire
   → build + commit each change
   → code-review → triage → fix + commit → re-review the increment
        → ⏸ needs-decision checkpoint: take it + amend the test / keep the agreed behaviour / narrow it
@@ -122,16 +123,26 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      prompt carrying only `<task>` and `base` → `TEST_AUDIT.md`.
 
    **⏸ Checkpoint — audit gap.** Pause on what the audit found, not on a blanket "no adequate test".
+   The audit tags each fix it proposes `auto` (it changes no criterion or expected value) or `ask`.
    Where the table says ask, use AskUserQuestion, naming the flagged criteria — for an unsatisfiable
    test, with the audit's demonstration that no conforming build passes it:
 
    | Finding | Pause? | Options |
    |---|---|---|
-   | `inadequate` — passes vacuously at `base` | ask | **Strengthen the tests first** · **Already met** · **Proceed anyway** |
+   | `inadequate` or an assertion hole, fix tagged `auto` | no | apply it — one round, below |
+   | `inadequate` — passes vacuously at `base`, fix tagged `ask` | ask | **Strengthen the tests first** · **Already met** · **Proceed anyway** |
    | `unsatisfiable` — no conforming build can pass it | ask | **Rewrite or retire them first** · **Proceed anyway** |
    | `weak` — red only by absence | no | announce and proceed |
-   | test-quality defects — a named assertion hole | no | announce and proceed |
+   | an assertion hole, fix tagged `ask` | no | announce and proceed |
    | `not run — reaches live data` | no | announce and proceed |
+
+   - **Auto fixes — one round.** Ask first about whatever the table says to ask, then hand the `auto`
+     fixes and whatever the human sent back to `/author-acceptance-tests` in one pass, naming each fix
+     in a line as it lands; it re-records `base` as for a strengthen, below. Before re-auditing,
+     record each applied fix under `## Fixed at audit` in `ACCEPTANCE_TESTS.md` (the test, the fix in
+     a line, the strengthen commit), since the re-audit overwrites `TEST_AUDIT.md`. Re-audit as a new
+     fresh subagent; after that, nothing is applied automatically: a test still `inadequate` or
+     `unsatisfiable` is asked about with the options above, and a hole still open is announced.
 
    - **Strengthen / rewrite / retire:** hand the flagged tests back to `/author-acceptance-tests`. It
      re-commits them and **re-records the new sha as `base`**; then re-run `/audit-tests` as a new
@@ -275,7 +286,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
       with what would settle it. Omit when none.
    6. **Findings** — step 8's: the fixed ones counted with their commits and `/security-review`'s
       result (or **not run**), in a line; then each false-positive, out-of-scope or declined one in a
-      line of its own, with its reason.
+      line of its own, with its reason. Then each test fix applied at audit, from
+      `ACCEPTANCE_TESTS.md`'s `## Fixed at audit`, a line each.
    7. **Diff** — the commit count and `git diff <base>..HEAD`, with an offer to open it. Never pasted.
    8. **Repo facts** — first presentation only, one line: how many lines in `ENVIRONMENT.md` would
       hold for any task in this repo (a command that reaches live data, a test already failing on

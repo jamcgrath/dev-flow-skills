@@ -21,8 +21,9 @@ flowchart TD
     AUD["audit-tests · FRESH subagent<br/>red-before-green adequacy"]:::testint --> AGCHK
 
     AGCHK{"a test that cannot do its job?<br/><i>inadequate</i> (always green) or<br/><i>unsatisfiable</i> (never green)"}:::testint
-    AGCHK -->|"inadequate / unsatisfiable"| AESC
-    AGCHK -->|"clean, or weak / quality<br/>defects only (both ride forward)"| BUILD
+    AGCHK -->|"auto fixes, first round only<br/>(no criterion or expected value changes)"| AT
+    AGCHK -->|"inadequate needing a human / unsatisfiable,<br/>or either still there after the round"| AESC
+    AGCHK -->|"clean, or weak / unfixed quality<br/>defects only (both ride forward)"| BUILD
 
     AESC["⏸ ask — HUMAN<br/>proceed anyway / strengthen / already met (inadequate)<br/>rewrite or retire (unsatisfiable)"]:::human
     AESC -->|"strengthen / rewrite"| AT
@@ -80,11 +81,12 @@ flowchart TD
 - **The three conditional escalations (audit gap, a review fix that contradicts the agreed bar,
   verify-build failure) are escalations, not structural gates.** They fire only when their check
   finds something — a test that cannot do its job (*inadequate* / always-green, or *unsatisfiable* /
-  never-green); a review finding whose fix collides with a protected test or an accepted conflict; a
+  never-green) that the audit's one round of automatic fixes can't settle; a review finding whose fix collides with a protected test or an accepted conflict; a
   falsified or unverifiable build. A clean run never sees any of them. Everything that can go wrong funnels to a red node — fail-closed, with no path that resolves
   a doubt in the flow's own favour.
 - **A `weak` (red-by-absence) audit verdict — unavoidable for a net-new pure symbol — does not fire
-  the audit-gap pause,** and neither does a test-quality defect such as a mutation survivor. Both
+  the audit-gap pause,** and neither does a test-quality defect such as a mutation survivor (the
+  audit's `auto` fix closes one before the build where it can). Both
   ride forward as a softer verified; and because it never stops the flow,
   it is exactly what `verify-build`'s attention order ranks to the top, and its code is listed under
   where to read, so the REVIEW gate names it rather than burying it in a count.
