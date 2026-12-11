@@ -85,7 +85,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    human either provides what's missing — a test login goes in `.dev-flow/<task>/ENVIRONMENT.md`,
    never in CLAUDE.md — or accepts it as a check they'll make by hand.
 
-   **Present the plan summary-first:** a 2–3 line TL;DR (what changes, why, blast radius), then the
+   **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
    **acceptance criteria, numbered** — the ticket's as corrected by verify-ticket and by the forks
    decided here, or the plan's own without a ticket — then the detail. Add a **diagram** only when the approach branches, loops, fans out across files, or has steps that
    depend on each other out of order — a
@@ -160,10 +160,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      for the rest. `/verify-build` ranks them first and lists their code under `## Where to read`,
      which the REVIEW gate carries.
 
-7. **Build — survey, then commit as you go.** For each plan item, search for what already exists to
-   reuse — props, components, renderers, hooks, utilities, conventions — and show a short table:
-   item · reused · new (only if needed) · files, with a one-line reason for each new abstraction.
-   Don't pause on it; a reuse call that contradicts the approved plan is a scope breach to raise.
+7. **Build — survey, then commit as you go.** Reuse what exists before adding anything — props,
+   components, renderers, hooks, utilities, conventions — and say in a line why for each new
+   abstraction. A reuse call that contradicts the approved plan is a scope breach to raise.
 
    Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
    drive-by refactors, extra flags or redundant deriveds. **Stay in scope**: the plan is the
@@ -222,13 +221,14 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    >   decline, with the conflict named.
    > - **Narrow it** — a smaller fix that clears the finding without touching what was agreed.
 
-   **Then built-in `/security-review`, once the loop has settled**, only when the change touches a
-   security surface. Grep `git diff <base>` — both sides of each hunk, since a removed guard shows
-   only as a `-` line — for auth, permission, secret or endpoint tokens, or a new sink: SQL or a shell
-   command built from input, `innerHTML` / `{@html}`, `eval`, deserialisation, a path or URL from
-   request data, session, cookie, CORS or crypto config. **Unsure → run it.** It reviews
-   `git diff origin/HEAD...`, so first check `git rev-parse --verify origin/HEAD`: where that doesn't
-   resolve it reviews nothing — report **not run**, never clean. Triage its findings as above.
+   **Then built-in `/security-review`, once the loop has settled**, when the change touches a
+   security surface: anything that decides who can do what (auth, permissions, secrets, a new
+   endpoint), that lets input reach somewhere it can do harm (a query, a shell, `eval` or a
+   deserialiser, the DOM, a path or URL), or that changes session, cookie, CORS or crypto config.
+   Read both sides of `git diff <base>`, since a removed guard shows only as a `-` line. **Unsure →
+   run it.** It reviews `git diff origin/HEAD...`, so first check `git rev-parse --verify
+   origin/HEAD`: where that doesn't resolve it reviews nothing — report **not run**, never clean.
+   Triage its findings as above.
 
 9. **Verify the settled diff.** Spawn `/verify-build` as a **fresh subagent with no build context**,
    at a **strong model regardless of diff size**. Its prompt carries `<task>` and `base` (from
@@ -271,39 +271,17 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    amended test also loses its oracle: red-at-base can't be re-measured, so `/verify-build` ranks it
    with the weakest.
 
-10. **⏸ REVIEW gate — always human, never skipped or auto-approved.** Short enough to read in full:
-   each item a line or a short list, a blank line between items, the detail left in
-   `.dev-flow/<task>/`. In this order:
-   1. **`# ⏸ REVIEW gate: <task>`**, then **what this was meant to do** — one line, from the plan or
-      ticket.
-   2. **The verdict** — `VERIFICATION.md`'s verdict and what it rests on, in a line or two. Name,
-      never count, any unresolved or accepted-gap criterion and any criterion already met at `base`.
-   3. **Rollback, only when it isn't routine** — `VERIFICATION.md`'s `## Rollback` when the revert is
-      `not clean`, or it leaves behind more than rows written in the meantime (a dropped table, a
-      deploy, a consumer that has read the new shape). Otherwise omit it; the PR carries it.
-   4. **Where to read** — `VERIFICATION.md`'s `## Where to read`, carried across as written.
-   5. **Check by hand** — `PLAN.md`'s `## Checked by hand` and any criterion nobody could verify, each
-      with what would settle it. Omit when none.
-   6. **Findings** — step 8's: the fixed ones counted with their commits and `/security-review`'s
-      result (or **not run**), in a line; then each false-positive, out-of-scope or declined one in a
-      line of its own, with its reason. Then each test fix applied at audit, from
-      `ACCEPTANCE_TESTS.md`'s `## Fixed at audit`, a line each.
-   7. **Diff** — the commit count and `git diff <base>..HEAD`, with an offer to open it. Never pasted.
-   8. **Repo facts** — first presentation only, one line: how many lines in `ENVIRONMENT.md` would
-      hold for any task in this repo (a command that reaches live data, a test already failing on
-      the default branch, a setup step the docs leave out) and aren't in its CLAUDE.md. Never a
-      credential. Omit when none. Adding them is the human's call: don't edit CLAUDE.md.
+10. **⏸ REVIEW gate — always human, never skipped or auto-approved.** Read `review-gate.md` in
+   this skill's base directory and present the gate as it lays out: short enough to read in full,
+   the detail left in `.dev-flow/<task>/`.
 
-   Close with one line: nothing is pushed; approve, or say what to change. Approval is a plain
-   reply, not a question. **A decision the human must make before the PR** — a caller an accepted
-   conflict doesn't name, a follow-up to scope — goes in an AskUserQuestion after the gate, one per
-   decision, never as a question inside it.
+   Approval is a plain reply, not a question. **A decision the human must make before the PR** — a
+   caller an accepted conflict doesn't name, a follow-up to scope — goes in an AskUserQuestion after
+   the gate, one per decision, never as a question inside it.
 
    **A change asked for at the gate goes back through review and verification:** commit it, review
-   the increment, spawn `/verify-build` as in step 9, and present this gate again as `(round <n>)`:
-   what changed since the last one (the commits, and the increment review's result), the new
-   verdict, its `## Where to read`, and the increment's diff. Repeat other items only where they
-   changed.
+   the increment, spawn `/verify-build` as in step 9, and present this gate again as `(round <n>)`,
+   as `review-gate.md` describes.
 
 11. **PR.** `/pr`. (CI or bot comments afterwards → `/pr-fix`. A visual walkthrough of the run →
    `/debrief`, opt-in.)
