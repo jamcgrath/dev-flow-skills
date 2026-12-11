@@ -210,7 +210,12 @@ function prepare({ repo, task, skill, ref, results, clones }) {
   };
   fs.writeFileSync(path.join(results, `${task}.${label(ref)}.json`), JSON.stringify(record, null, 2));
 
-  const context = t.ticketContext ? ` The ticket context is at \`.dev-flow/${task}/TICKET_CONTEXT.md\`.` : '';
+  // Without a ticket context the original run started from a typed task; the
+  // nearest record of it is the original brief's Goal line.
+  const goal = section(fs.readFileSync(path.join(repo, '.dev-flow', task, 'PLAN_BRIEF.md'), 'utf8'), 'Goal').trim();
+  const context = t.ticketContext
+    ? ` The ticket context is at \`.dev-flow/${task}/TICKET_CONTEXT.md\`.`
+    : ` There's no ticket context. The task: ${goal.replace(/\s+/g, ' ')}`;
   console.log(JSON.stringify({
     clone,
     prompt: `/${skill} ${task}.${context} Write the brief to \`.dev-flow/${task}/PLAN_BRIEF.md\`, then stop — don't enter plan mode.`,
