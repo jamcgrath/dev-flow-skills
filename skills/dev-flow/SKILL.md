@@ -25,13 +25,13 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
        → ⏸ audit-gap checkpoint (inadequate with an ask fix, unsatisfiable, or either still there
                                   after the round): proceed / strengthen / already met / rewrite-or-retire
   → build + commit each change
-  → code-review → triage → fix + commit → re-review the increment
+  → code-review → triage → fix + commit → re-review a substantial increment
        → ⏸ needs-decision checkpoint: take it + amend the test / keep the agreed behaviour / narrow it
      · + security-review once the loop settles, when the diff touches a security surface
   → verify-build on the settled diff (fresh subagent, strong model)
        → ⏸ verify-build-failure checkpoint: retry / amend the test / proceed with gap / abandon
   → ⏸ REVIEW gate: verdict + where to read + hand checks, the diff as a command
-       → change requested? commit → review the increment → verify-build again → back to this gate
+       → change requested? commit → review it if substantial → verify-build again → back to this gate
   → pr
 ```
 
@@ -203,7 +203,12 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      REVIEW gate.
    - **needs-decision** — the fix collides with something already agreed. ⏸ below.
 
-   **Round 2+ — the increment only:** `<last-reviewed sha>..HEAD`.
+   **Round 2+ — the increment, when it's substantial:** `<last-reviewed sha>..HEAD`. Re-review when
+   the fixes are a batch (several findings at once, or a set from another reviewer) or one reaches
+   files or behaviour beyond what its finding named: that's where a round's own fixes introduce new
+   bugs. A small fix confined to its finding goes straight on to verification, which re-runs the
+   suite over it. A review that returns nothing after a single tool call didn't run: report it as
+   **not run**, never clean, and run it again if the increment needed one.
 
    **Stop when nothing actionable is left.** A consequence of this round's own fixes gets fixed; a
    pre-existing finding only when this change makes it reachable. A round that keeps surfacing
@@ -262,8 +267,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      come out differently if it were false. Put both in the question.
 
    A retry that only fixes the named criteria needs no second review; one that reworks materially
-   more has outrun step 8 — say so, and re-review the increment before the gate. That's judgement,
-   not a mandatory second loop.
+   more has outrun step 8 — say so, and re-review the increment before the gate, as step 8's round
+   2+ says.
 
    **On an amendment, `base` never moves.** Re-recording it to the amendment commit folds the build
    into the base, so `git diff <base>` no longer contains it and the tamper check and falsification
@@ -279,9 +284,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    caller an accepted conflict doesn't name, a follow-up to scope — goes in an AskUserQuestion after
    the gate, one per decision, never as a question inside it.
 
-   **A change asked for at the gate goes back through review and verification:** commit it, review
-   the increment, spawn `/verify-build` as in step 9, and present this gate again as `(round <n>)`,
-   as `review-gate.md` describes.
+   **A change asked for at the gate goes back through verification:** commit it, review the
+   increment when it's substantial (step 8's round 2+), spawn `/verify-build` as in step 9, and
+   present this gate again as `(round <n>)`, as `review-gate.md` describes.
 
 11. **PR.** `/pr`. (CI or bot comments afterwards → `/pr-fix`. A visual walkthrough of the run →
    `/debrief`, opt-in.)
