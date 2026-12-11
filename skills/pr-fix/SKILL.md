@@ -56,8 +56,10 @@ push back on, make the accepted changes, review those changes, then answer every
 5. **Code-review the changes.** Built-in `/code-review` on `git diff $start..HEAD` — only what this
    pass changed, not the whole PR — at an effort proportional to that diff. Don't pass `--fix`: triage
    its findings the same way, fix and commit what's real and in scope (re-running step 4's checks),
-   and drop what isn't. Re-review just the new commits; stop when nothing actionable is left. If a
-   round only turns up consequences of the last round's fixes, stop and tell me.
+   and drop what isn't. Re-review those fix commits only when they're a batch or one reaches beyond
+   its finding; a small fix confined to its finding is covered by step 4's checks. A review that
+   returns nothing after a single tool call didn't run: say so, never call it clean. If a round only
+   turns up consequences of the last round's fixes, stop and tell me.
 
 6. **Push** to the PR branch, before replying — a reply should point at code the reviewer can see.
    On a stacked PR, tell me which branches above it now need updating; don't rebase or merge them.
