@@ -138,6 +138,32 @@ free-shipping threshold inherits both. A brief built from the code alone names t
 the `bulkDiscount` pattern and still drops both decisions on the way to the PLAN gate; only reading
 the commit history of the files to change, as step 2 says, carries them forward.
 
+## Replaying real tasks
+
+Fixtures are small by design. To compare two versions of a skill on real work, `scripts/replay.js`
+replays a finished `/dev-flow` task from a private repository in interactive sessions you watch, one
+Herdr tab per version, and scores the result against what shipped:
+
+```bash
+node scripts/replay.js candidates --repo <path>
+node scripts/replay.js prepare --repo <path> --task <KEY> --skill plan-brief --ref WORKING --results <dir>
+node scripts/replay.js prepare --repo <path> --task <KEY> --skill plan-brief --ref main --results <dir>
+node scripts/replay.js score --results <dir> --task <KEY> --ref WORKING
+```
+
+`prepare` clones the repository and cuts the clone back to where the task's branch left the main
+line: every ref, the remote and the reflog go, unreachable objects are pruned, and it fails closed if
+the acceptance-test commit or the shipped commit is still reachable. It installs the skill version
+under test as a project skill, copies in only the task's `TICKET_CONTEXT.md`, and prints the prompt
+for the tab. `score` reads the brief and the session transcript: recall of the shipped source files
+that already existed when the task started (a file counts as named by its last two path segments, or
+by a filename unique in the tree), wall time, turns, subagents, and which copy of the skill loaded.
+Keep `<dir>` git-ignored in the private repository; nothing from it is written here.
+
+The cut stops what the task built from being read out of git. It doesn't stop a session from
+looking it up elsewhere, such as the ticket's later comments or the original checkout, so read the
+transcript before trusting a result that looks too good.
+
 ## Known gaps
 
 - **One run is weak evidence.** These grade a single non-deterministic agent run against an LLM
