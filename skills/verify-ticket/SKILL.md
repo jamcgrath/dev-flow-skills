@@ -93,10 +93,10 @@ a wrong ticket.
    carried"* so `plan-brief` leaves it alone; a note that **conflicts** with the ticket is flagged
    (Reality: *"ticket says … / note says …"*), never silently resolved.
 
-7. **Hand off — don't wait.** Confirm `TICKET_CONTEXT.md` is written, summarise the Flags out loud,
-   then **continue without pausing for answers** into `/plan-brief`. Don't turn a Flag into a
-   question: open forks travel to the PLAN gate in `plan-brief`'s Open Questions (run standalone,
-   they wait in `TICKET_CONTEXT.md`). The one exception is a **confabulation** (step 5): don't
+7. **Hand off — don't wait.** Confirm `TICKET_CONTEXT.md` is written and summarise the Flags out
+   loud. Inside `/dev-flow`, **continue without pausing for answers**; open forks travel to the PLAN
+   gate in `plan-brief`'s Open Questions. Run on its own, stop there; the forks wait in
+   `TICKET_CONTEXT.md`. Either way, don't turn a Flag into a question. The one exception is a **confabulation** (step 5): don't
    hand off — surface the evidence doc and let the human override-and-proceed or kill it (Guards).
 
 ## Guards
