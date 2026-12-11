@@ -309,7 +309,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    `/debrief`, opt-in.)
 
 ## Guards
-- **Three subagents, no more.** `Explore` for broad recon, `/audit-tests`, `/verify-build` — each buys a
+- **Three subagents, no more.** `Explore` for recon that would flood the context, `/audit-tests`, `/verify-build` — each buys a
   context the build can't see. No subagent to re-check your own work, and no reviewer beyond
   `/code-review` and step 8's conditional `/security-review`.
 - **Opt-in.** The flow runs only when `/dev-flow` is invoked or its steps are run by hand; otherwise
