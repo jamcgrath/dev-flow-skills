@@ -18,7 +18,7 @@
  *   node scripts/replay.js candidates --repo <path>
  *   node scripts/replay.js prepare --repo <path> --task <KEY> --skill plan-brief \
  *        --ref <git-ref|WORKING> --results <dir> [--clones <dir>]
- *   node scripts/replay.js score --results <dir> --task <KEY> --ref <git-ref|WORKING>
+ *   node scripts/replay.js score --results <dir> --task <KEY> --ref <git-ref|WORKING> [--repo <path>]
  *
  * `candidates` lists the tasks that can be replayed (a brief, an approved plan,
  * an acceptance-test base still in the history and a shipped commit on the main
@@ -26,7 +26,8 @@
  * prints the prompt for the tab. Clones go beside the repository by default
  * (<repo>/../.replay-clones), so the same ancestor CLAUDE.md files load as in a
  * real session there. `score` reads the brief and the
- * session transcript once the tab is done.
+ * session transcript once the tab is done; run again after the clone is gone,
+ * it re-scores the saved brief.
  */
 
 'use strict';
@@ -96,15 +97,31 @@ function shippedFiles(repo, commits, start) {
   return [...files].sort();
 }
 
-// Filenames that occur once in the tree at the start; for these the bare name
-// in a brief is unambiguous.
-function uniqueBasenames(repo, start) {
-  const counts = new Map();
-  for (const f of git(repo, ['ls-tree', '-r', '--name-only', start]).split('\n')) {
+// How a bare filename in a brief can be resolved. A name that occurs once in
+// the tree at the start is unambiguous. A name shared across top-level
+// packages (workers/wrangler.toml, pages-admin/wrangler.toml) is resolvable
+// when each package holds one copy: the brief has to say which package.
+function basenameIndex(repo, start) {
+  const byName = new Map();
+  for (const f of git(repo, ['ls-tree', '-r', '--name-only', start]).split('\n').filter(Boolean)) {
     const b = path.posix.basename(f);
-    counts.set(b, (counts.get(b) || 0) + 1);
+    if (!byName.has(b)) byName.set(b, []);
+    byName.get(b).push(f);
   }
-  return [...counts].filter(([, n]) => n === 1).map(([b]) => b);
+  return byName;
+}
+
+function resolvableNames(files, byName) {
+  const uniqueNames = [];
+  const sharedNames = {};
+  for (const f of files) {
+    const b = path.posix.basename(f);
+    const all = byName.get(b) || [];
+    if (all.length === 1) { uniqueNames.push(b); continue; }
+    const pkgs = all.map(p => p.split('/')[0]);
+    if (f.includes('/') && pkgs.filter(p => p === f.split('/')[0]).length === 1) sharedNames[b] = [...new Set(pkgs)];
+  }
+  return { uniqueNames, sharedNames };
 }
 
 function resolveTask(repo, key) {
@@ -133,7 +150,7 @@ function resolveTask(repo, key) {
   return {
     key, base, start, shipped: commits,
     files: shippedFiles(repo, commits, start),
-    unique: uniqueBasenames(repo, start),
+    names: basenameIndex(repo, start),
     ticketContext: fs.existsSync(path.join(dir, 'TICKET_CONTEXT.md')),
     briefDate: fs.statSync(path.join(dir, 'PLAN_BRIEF.md')).mtime.toISOString().slice(0, 10),
   };
@@ -204,7 +221,7 @@ function prepare({ repo, task, skill, ref, results, clones }) {
   fs.mkdirSync(results, { recursive: true });
   const record = {
     task, skill, ref, clone, start: t.start, base: t.base, shipped: t.shipped, files: t.files,
-    uniqueNames: t.files.map(f => path.posix.basename(f)).filter(b => t.unique.includes(b)),
+    ...resolvableNames(t.files, t.names),
     planPath: path.join(repo, '.dev-flow', task, 'PLAN.md'),
     preparedAt: new Date().toISOString(),
   };
@@ -222,17 +239,48 @@ function prepare({ repo, task, skill, ref, results, clones }) {
   }, null, 2));
 }
 
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const bareName = base => new RegExp(`(^|[^A-Za-z0-9_.-])${escapeRe(base)}($|[^A-Za-z0-9_-])`);
+const packageName = pkg => new RegExp(`(^|[^A-Za-z0-9_-])${escapeRe(pkg)}(/|[^A-Za-z0-9_-]|$)`);
+const PATH_RE = /[\w.@()\[\]+-]*\/[\w.@()\[\]+\/-]*\.\w+/g;
+
+// The packages a line points at: named outright, or through a package-relative
+// path (`src/types/environment.ts`) that exists in only one of them.
+function packagesOnLine(line, pkgs, tree) {
+  const hit = new Set(pkgs.filter(p => packageName(p).test(line)));
+  for (const token of line.match(PATH_RE) || []) {
+    const t = token.replace(/^\.\//, '');
+    const owners = new Set(tree.filter(f => f === t || f.endsWith(`/${t}`)).map(f => f.split('/')[0]));
+    if (owners.size === 1) {
+      const [owner] = owners;
+      if (pkgs.includes(owner)) hit.add(owner);
+    }
+  }
+  return [...hit];
+}
+
 // A shipped file counts as found when the text names its last two path
 // segments ("stores/config.js"), which survives the abbreviated prefixes briefs
-// use, or its bare filename where that name is unique in the tree.
-function mentions(text, file, uniqueNames) {
+// use, or its bare filename where that name is unique in the tree. A bare name
+// shared across packages counts when the brief ties it to this file's package:
+// on the same line, else the nearest line above it in the same section that
+// points at one of the packages holding that name.
+function mentions(text, file, { uniqueNames, sharedNames = {}, tree = [] }) {
   const parts = file.split('/');
   const tail = parts.slice(-2).join('/');
   if (text.includes(tail)) return true;
   const base = parts[parts.length - 1];
-  if (!uniqueNames.includes(base)) return false;
-  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^A-Za-z0-9_.-])${esc}($|[^A-Za-z0-9_-])`).test(text);
+  if (uniqueNames.includes(base)) return bareName(base).test(text);
+  const pkgs = sharedNames[base];
+  if (!pkgs) return false;
+  let last = null;
+  for (const line of text.split('\n')) {
+    if (/^##\s/.test(line)) last = null;
+    const onLine = packagesOnLine(line, pkgs, tree);
+    if (bareName(base).test(line) && (onLine.length ? onLine : [last]).includes(parts[0])) return true;
+    if (onLine.length) last = onLine[onLine.length - 1];
+  }
+  return false;
 }
 
 function section(text, heading) {
@@ -242,9 +290,9 @@ function section(text, heading) {
 
 // Recall alone rewards listing everything, so report how many distinct paths
 // the text names alongside it.
-function recall(files, text, uniqueNames) {
-  const hit = files.filter(f => mentions(text, f, uniqueNames));
-  const named = new Set(text.match(/[\w.@()\[\]+-]*\/[\w.@()\[\]+\/-]*\.\w+/g) || []).size;
+function recall(files, text, names) {
+  const hit = files.filter(f => mentions(text, f, names));
+  const named = new Set(text.match(PATH_RE) || []).size;
   return { found: hit.length, of: files.length, pathsNamed: named, missed: files.filter(f => !hit.includes(f)) };
 }
 
@@ -285,21 +333,39 @@ function transcriptMetrics(clone, skill) {
   };
 }
 
-function score({ results, task, ref }) {
-  const recordPath = path.join(results, `${task}.${label(ref)}.json`);
-  const record = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
-  const briefPath = path.join(record.clone, '.dev-flow', task, 'PLAN_BRIEF.md');
-  if (!fs.existsSync(briefPath)) throw new Error(`no brief at ${briefPath}`);
+// Once the clone is removed, score re-reads the brief saved beside the record
+// and keeps the session figures from the last score; it then needs --repo to
+// read the tree the task started from.
+function score({ results, task, ref, repo }) {
+  const stem = path.join(results, `${task}.${label(ref)}`);
+  const record = JSON.parse(fs.readFileSync(`${stem}.json`, 'utf8'));
+  const cloneBrief = path.join(record.clone, '.dev-flow', task, 'PLAN_BRIEF.md');
+  const live = fs.existsSync(cloneBrief);
+  const briefPath = live ? cloneBrief : `${stem}.PLAN_BRIEF.md`;
+  if (!fs.existsSync(briefPath)) throw new Error(`no brief at ${cloneBrief} or ${briefPath}`);
   const brief = fs.readFileSync(briefPath, 'utf8');
+
+  // The tree at the start, to resolve package-relative paths: from the clone
+  // while it exists, else from the repository.
+  const treeRepo = live ? record.clone : repo;
+  if (!treeRepo) throw new Error(`the clone is gone: pass --repo to read the tree at ${record.start}`);
+  const tree = git(treeRepo, ['ls-tree', '-r', '--name-only', record.start]).split('\n').filter(Boolean);
+  const names = record.sharedNames
+    ? { uniqueNames: record.uniqueNames, sharedNames: record.sharedNames, tree }
+    : { ...resolvableNames(record.files, basenameIndex(treeRepo, record.start)), tree };
+  let session;
+  if (live) session = transcriptMetrics(record.clone, record.skill);
+  else if (fs.existsSync(`${stem}.score.json`)) session = JSON.parse(fs.readFileSync(`${stem}.score.json`, 'utf8')).session;
+  else session = { error: 'clone removed and no earlier score' };
 
   const out = {
     task, ref,
-    filesToModify: recall(record.files, section(brief, 'Files to Modify'), record.uniqueNames),
-    anywhereInBrief: recall(record.files, brief, record.uniqueNames),
-    session: transcriptMetrics(record.clone, record.skill),
+    filesToModify: recall(record.files, section(brief, 'Files to Modify'), names),
+    anywhereInBrief: recall(record.files, brief, names),
+    session,
   };
-  fs.copyFileSync(briefPath, path.join(results, `${task}.${label(ref)}.PLAN_BRIEF.md`));
-  fs.writeFileSync(path.join(results, `${task}.${label(ref)}.score.json`), JSON.stringify(out, null, 2));
+  if (live) fs.copyFileSync(briefPath, `${stem}.PLAN_BRIEF.md`);
+  fs.writeFileSync(`${stem}.score.json`, JSON.stringify(out, null, 2));
   console.log(JSON.stringify(out, null, 2));
 }
 

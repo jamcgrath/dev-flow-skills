@@ -156,9 +156,13 @@ line: every ref, the remote and the reflog go, unreachable objects are pruned, a
 the acceptance-test commit or the shipped commit is still reachable. It installs the skill version
 under test as a project skill, copies in only the task's `TICKET_CONTEXT.md`, and prints the prompt
 for the tab. `score` reads the brief and the session transcript: recall of the shipped source files
-that already existed when the task started (a file counts as named by its last two path segments, or
-by a filename unique in the tree), wall time, turns, subagents, and which copy of the skill loaded.
-Keep `<dir>` git-ignored in the private repository; nothing from it is written here.
+that already existed when the task started (a file counts as named by its last two path segments, by
+a filename unique in the tree, or by a filename shared across packages, such as `wrangler.toml`, when
+the brief ties it to this file's package on that line or the nearest line above it in the same
+section: the package named outright, or a package-relative path only it holds), wall time, turns,
+subagents, and which copy of the skill loaded. After the clone is removed, `score --repo <path>`
+re-scores the brief saved in `<dir>` and keeps the earlier session figures. Keep `<dir>` git-ignored
+in the private repository; nothing from it is written here.
 
 The cut stops what the task built from being read out of git. It doesn't stop a session from
 looking it up elsewhere, such as the ticket's later comments or the original checkout, so read the
