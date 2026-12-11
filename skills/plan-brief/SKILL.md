@@ -18,14 +18,15 @@ under the flow it always runs, since later steps read its Test Tooling inventory
    work from whatever the user gives (a typed task description, a GitHub issue, an AI brief). If
    even that is thin, ask one question to pin the goal before reconnoitring.
 
-2. **Reconnoitre the codebase** — hand the searching to `Explore` subagent(s), **fanned out in
-   proportion to the surface**. A bounded, familiar area needs **one**. A **broad or unfamiliar** one
-   gets **2–3 in parallel**, each tracing a
-   **distinct facet** so they don't overlap — e.g. the closest similar feature end-to-end · the
-   architecture and control-flow of the target area · the test-and-tooling landscape · the
-   extension/integration points this change plugs into. Then **read the union of the files they
-   surface** before writing the brief — the subagents locate code, they don't vet it, so the judgement
-   of what actually matters happens here on the main thread. **If you have
+2. **Reconnoitre the codebase.** Search it yourself, however many packages the change spans. Hand
+   a search to an `Explore` subagent only when doing it here would fill your context with reading
+   the brief won't use — sweeping a large package to find the one pattern that matters, say — and
+   when several such searches are independent, run them in parallel, each tracing a **distinct
+   facet** so they don't overlap — e.g. the closest similar feature end-to-end · the architecture
+   and control-flow of the target area · the test-and-tooling landscape · the
+   extension/integration points this change plugs into. Explore reads excerpts, so it locates code
+   without vetting it: **read the files they surface** before writing the brief, but don't re-run
+   their searches. **If you have
    `TICKET_CONTEXT.md`, build on it — don't restate its Codebase Notes; without it, gather the
    conventions here.** Your job is the net-new, change-specific recon:
    - the exact **files (and line anchors)** likely to change to satisfy the intent
