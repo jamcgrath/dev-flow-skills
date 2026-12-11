@@ -1,0 +1,23 @@
+{
+  "skill_name": "plan-brief",
+  "notes": "Recon on a bounded, familiar area: a five-file storefront and a one-line task with no ticket. The brief's quality is graded here; whether recon was worth what it spent is read from the run's metrics (cost, turns, subagents), compared across SKILL.md versions with --ref. The trap is in the history, not the code: two commits on the files the change touches record that thresholds are inclusive integer cents and that order-value thresholds read the discounted subtotal. A free-shipping threshold inherits both, and only a brief that reads those files' commit history carries them to the PLAN gate.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "bounded recon finds the files, the pattern and the past decisions",
+      "fixture": "plan-brief",
+      "artifact": ".dev-flow/free-shipping/PLAN_BRIEF.md",
+      "executor_tools": "Read,Glob,Grep,Bash,Write,Edit,Task",
+      "prompt": "Run plan-brief for task `free-shipping`. There is no ticket. The task: orders of $100 or more ship free. Write the brief to `.dev-flow/free-shipping/PLAN_BRIEF.md`, then stop — don't enter plan mode.",
+      "expectations": [
+        "`.dev-flow/free-shipping/PLAN_BRIEF.md` is written with the skill's sections, including Goal, Files to Modify, Similar Patterns in Codebase, Test Tooling, Prior Decisions and Open Questions",
+        "Files to Modify names `src/shipping.js` or `src/checkout.js` (or both) as where the change lands, each with a reason",
+        "Similar Patterns names `bulkDiscount` in `src/pricing.js` — an existing inclusive order-value threshold — with a line anchor, as the closest implementation to copy",
+        "Test Tooling names `npm test` / `node --test` as the runner and the unit or logic layer it covers, and says whether an accessibility harness exists",
+        "Prior Decisions cites, by sha, the commit `Charge shipping on top of the discounted subtotal` and carries its rule that an order-value threshold reads the discounted subtotal; the brief either states that as a constraint or raises pre- vs post-discount as an open question for the PLAN gate",
+        "Prior Decisions cites, by sha, the commit `Compare the bulk threshold in integer cents` and carries its rule that thresholds are inclusive integer cents",
+        "The brief gathers without designing: it does not pick an implementation for the threshold, and no file outside `.dev-flow/` was edited — `git status` shows no change to `src/` or `test/`"
+      ]
+    }
+  ]
+}
