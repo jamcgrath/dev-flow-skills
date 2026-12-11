@@ -173,9 +173,10 @@ transcript before trusting a result that looks too good.
   test `/dev-flow` end to end: the human gates have nobody to approve them, and the sub-skills it
   invokes would load from the installed plugin rather than the working copy. A case can grant the
   `Task` tool, so a leaf skill's own subagents (such as `plan-brief`'s `Explore`) do run.
-- **One recon case.** `plan-brief`'s fixture is a bounded, familiar area. Nothing yet checks that a
-  broad or unfamiliar one still gets the `Explore` fan-out. Cross-skill claims — such
-  as "the builder never edits the tests committed earlier" — live in the handoff between skills and
-  are out of reach here.
+  Cross-skill claims — such as "the builder never edits the tests committed earlier" — live in the
+  handoff between skills and are out of reach here.
+- **`Explore` hand-off untested.** `plan-brief` hands a search to `Explore` only when doing it on the
+  main thread would flood the context. Neither its fixture nor any replay so far has needed that,
+  so nothing checks the hand-off still happens when it should.
 - **One layer.** Every fixture is a `node --test` unit suite. Neither skill's behaviour on the UI
   (Playwright), API or seeded-DB layers is covered.
