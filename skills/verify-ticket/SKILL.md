@@ -36,8 +36,9 @@ a wrong ticket.
 3. **Extract every concrete reference** the ticket — and any supplementary files — make: file names,
    component names, function names, routes, env vars, and domain terminology.
 
-4. **Cross-reference each against the current repo** with file search + grep. Hand the broad
-   searching to an `Explore` subagent so it stays off the main thread. Classify each reference:
+4. **Cross-reference each against the current repo** with file search + grep. These are lookups
+   of named things, so do them yourself; hand one to an `Explore` subagent only when a reference
+   has to be hunted across a large codebase. Classify each reference:
    - **current** — exists as named, unchanged
    - **renamed** — exists under a different name (find and record the new one)
    - **deleted** — gone, nothing equivalent (flag)

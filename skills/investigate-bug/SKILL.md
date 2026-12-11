@@ -58,7 +58,8 @@ elimination finds the cause; without one, reading code won't. Spend the effort t
 
 5. **Trace to source.** Cross-reference what you saw against the codebase to find where the issue
    most likely originates. **Read the repo's conventions from the code — don't assume the
-   stack.** Hand broad searching to an `Explore` subagent.
+   stack.** Search it yourself; hand a sweep to an `Explore` subagent only when doing it here
+   would fill your context with reading the fix won't use, and read the files it surfaces.
 
 6. **Write `.dev-flow/<task>/BUG_CONTEXT.md`** (create the dir if missing) — `<task>` is the bug's
    ticket key if it has one, else a short kebab-case slug of the symptom:
