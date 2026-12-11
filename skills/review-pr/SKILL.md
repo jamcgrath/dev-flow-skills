@@ -18,16 +18,16 @@ Run from inside a clone of the PR's repo — no checkout needed.
    last review's commit (`gh api repos/{owner}/{repo}/pulls/{N}/reviews`, your latest non-pending one)
    and the files changed since it (`gh api repos/{owner}/{repo}/compare/{oid}...{headRefOid}`).
 
-2. **Size and risk it, then pick the level and model.** Size is added + deleted lines, ignoring
+2. **Size and risk it, then pick the level.** Size is added + deleted lines, ignoring
    lockfiles, generated files and snapshots. Risk is the paths and what they touch: auth, sessions or
    permissions; payments; DB migrations or schema; infra and deploy config (CI workflows, `wrangler`,
    Terraform); input handling that reaches a query, a shell or HTML; concurrency or caching.
 
-   | PR | `/code-review` level | spec model |
-   |---|---|---|
-   | under ~100 lines, no risk | `low` | `sonnet` |
-   | under ~500 lines, or small but risky | `medium` | `sonnet` |
-   | ~500+ lines, or risky and ~100+ | `high` | `opus` |
+   | PR | `/code-review` level |
+   |---|---|
+   | under ~100 lines, no risk | `low` |
+   | under ~500 lines, or small but risky | `medium` |
+   | ~500+ lines, or risky and ~100+ | `high` |
 
    Never `xhigh`, `max` or `ultra` — the higher levels widen coverage mostly with uncertain findings,
    which step 5 would drop anyway. State the choice and the reason in one line, then carry on.
@@ -37,7 +37,7 @@ Run from inside a clone of the PR's repo — no checkout needed.
    a path or ticket I passed. Nothing found → the spec axis is skipped and the report says so. The PR
    description is not a spec — it's the author's account of what they did.
 
-4. **Run both axes.** Start the spec subagent first (Agent tool, `model` from step 2, in the
+4. **Run both axes.** Start the spec subagent first (Agent tool, on the session's model, in the
    background), then run the bug axis while it works.
    - **Spec subagent prompt:** the PR number and `gh pr diff {N}`, the ticket text, and the brief:
      "Report (a) what the ticket asks for that is missing or partial, (b) what looks implemented but
@@ -107,7 +107,5 @@ one whose prompt is this command. A self-paced loop — `ScheduleWakeup` with `s
 **Notify** with the PushNotification tool when it's available.
 
 ## Notes
-- `/code-review` takes no model argument, so the bug axis runs on the session's model; only the spec
-  axis's model is picked per PR.
 - A draft PR gets the same review; say it's a draft in the summary line.
 - If `gh` or the Atlassian MCP is unavailable, say so in one line — without it, a Jira-only spec skips that axis.
