@@ -38,7 +38,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 ## Steps
 
 1. **Take the task.** Use the description (plus any Jira key, GitHub issue or pasted brief) passed
-   as args. Given only a ticket key or issue number, fetch it first (Rovo's `getJiraIssue`, or
+   as args. Given only a ticket key or issue number, fetch it first (the Atlassian MCP's `getJiraIssue`, or
    `gh issue view`) so step 2 can route it. If nothing was passed, ask for the task in one line.
 
 2. **Route — feature vs bug.** Something broken or misbehaving → bug path; a feature, change or new
@@ -46,7 +46,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    (Jira, GitHub issue, AI brief). Ask only if genuinely ambiguous.
 
    **Readiness scan, once, here:**
-   - **Tools:** confirm the path's tools are reachable (Rovo, `gh`, browser, MCP). A missing one is a
+   - **Tools:** confirm the path's tools are reachable (the Atlassian MCP, `gh`, browser, MCP). A missing one is a
      blocker to report now, not mid-step.
    - **Working tree + branch:** `git status`. Uncommitted changes would entangle the commits — note
      them so the plan says what to stage. On the default branch, step 5 branches before committing.

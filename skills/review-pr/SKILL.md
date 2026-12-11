@@ -8,7 +8,7 @@ description: Review someone else's GitHub PR on two axes, bugs (built-in /code-r
 Reviews a colleague's PR the way you'd want to be reviewed: only what this PR is responsible for,
 only what can actually break, and against what it was asked to do.
 
-**Prerequisites:** `gh` CLI installed and authenticated; the Atlassian Rovo MCP for Jira tickets.
+**Prerequisites:** `gh` CLI installed and authenticated; the Atlassian MCP for Jira tickets.
 Run from inside a clone of the PR's repo — no checkout needed.
 
 ## Steps
@@ -33,7 +33,7 @@ Run from inside a clone of the PR's repo — no checkout needed.
    which step 5 would drop anyway. State the choice and the reason in one line, then carry on.
 
 3. **Find the spec.** In order: the PR's `closingIssuesReferences` (`gh issue view`); a Jira key
-   (`[A-Z][A-Z0-9]+-[0-9]+`) in the title, branch or body, fetched with the Rovo MCP's `getJiraIssue`;
+   (`[A-Z][A-Z0-9]+-[0-9]+`) in the title, branch or body, fetched with the Atlassian MCP's `getJiraIssue`;
    a path or ticket I passed. Nothing found → the spec axis is skipped and the report says so. The PR
    description is not a spec — it's the author's account of what they did.
 
@@ -109,4 +109,4 @@ one whose prompt is this command. A self-paced loop — `ScheduleWakeup` with `s
 - `/code-review` takes no model argument, so the bug axis runs on the session's model; only the spec
   axis's model is picked per PR.
 - A draft PR gets the same review; say it's a draft in the summary line.
-- If `gh` or Rovo is unavailable, say so in one line — without Rovo, a Jira-only spec skips that axis.
+- If `gh` or the Atlassian MCP is unavailable, say so in one line — without it, a Jira-only spec skips that axis.

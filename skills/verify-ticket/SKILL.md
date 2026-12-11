@@ -1,6 +1,6 @@
 ---
 name: verify-ticket
-description: Check an externally written ticket, issue or brief against the actual codebase before planning. Fetches it (Jira via Rovo, a GitHub issue via gh, or pasted text) with any handoff or research notes, cross-references every file, component, function and term against the repo, and writes a corrected .dev-flow/<task>/TICKET_CONTEXT.md. Optional; skip it for a task you defined yourself. Use when the user says "verify ticket", "validate this ticket against the code", or "check the ticket before planning".
+description: Check an externally written ticket, issue or brief against the actual codebase before planning. Fetches it (Jira via the Atlassian MCP, a GitHub issue via gh, or pasted text) with any handoff or research notes, cross-references every file, component, function and term against the repo, and writes a corrected .dev-flow/<task>/TICKET_CONTEXT.md. Optional; skip it for a task you defined yourself. Use when the user says "verify ticket", "validate this ticket against the code", or "check the ticket before planning".
 ---
 
 # verify-ticket
@@ -25,12 +25,12 @@ a wrong ticket.
    optional, zero or more.
 
 2. **Fetch it** from whichever source it is:
-   - **Jira** → the **Atlassian Rovo MCP** (`getJiraIssue` for title/description/acceptance/labels;
-     `lookupJiraAccountId` / `searchJiraIssuesUsingJql` only to resolve the key or related issues).
+   - **Jira** → the **Atlassian MCP** (`getJiraIssue` for title/description/acceptance/labels;
+     `searchJiraIssuesUsingJql` only to find related issues).
    - **GitHub issue** → `gh issue view <n> --json title,body,labels` (accepts a number or URL).
    - **Pasted text** → use it directly.
    - **Supplementary files** (if any) → read each path directly.
-   If the fetch tool you need (Rovo / `gh`) isn't available, say so in one line and either take the
+   If the fetch tool you need (the Atlassian MCP / `gh`) isn't available, say so in one line and either take the
    text pasted instead or stop — don't work around it.
 
 3. **Extract every concrete reference** the ticket — and any supplementary files — make: file names,

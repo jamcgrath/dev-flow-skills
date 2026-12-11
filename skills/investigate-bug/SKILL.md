@@ -14,7 +14,7 @@ elimination finds the cause; without one, reading code won't. Spend the effort t
 
 1. **Get the observation:** what they saw, how to reproduce it, and any initial hypothesis. Use what
    the task already gives you; given only a ticket key or issue number, fetch it first (the Atlassian
-   Rovo MCP's `getJiraIssue`, or `gh issue view`). Ask the developer only for what's missing. Don't
+   MCP's `getJiraIssue`, or `gh issue view`). Ask the developer only for what's missing. Don't
    start poking blind.
 
 2. **Structure it** into: **symptom**, **reproduction steps**, **suspected location** in the
