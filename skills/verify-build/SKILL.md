@@ -110,7 +110,7 @@ inline.
    1. <criterion> — oracle: none | weak (structural|manufactured) | adequate
       reach: <N files, M dirs[, fan-in]> — <what to look at>
 
-   ## Where to read   (3–5 places a human should open, most consequential first)
+   ## Where to read   (the places a human should open, most consequential first)
    - <path:line[-line]> — <why, in one line>
 
    ## Rollback
@@ -215,6 +215,7 @@ inline.
 - **The rank is presentation, never a second verdict.** A criterion that sorts last isn't thereby
   verified, and one that sorts first isn't thereby failed. Every criterion stays in `## Criteria`;
   never drop, merge or soften one because it ranked low, or fail one because it ranked high.
-- **Read-only except `VERIFICATION.md`, `ENVIRONMENT.md`, and scratch scripts and the `base` and
-  HEAD exports outside the working tree.**
+- **Read-only except `VERIFICATION.md`, `ENVIRONMENT.md`, moving an existing `VERIFICATION.md` to
+  `VERIFICATION.attempt-<n>.md`, and scratch scripts and the `base` and HEAD exports outside the
+  working tree.**
 - **Non-interactive.** Never pause for input; return the verdict.
