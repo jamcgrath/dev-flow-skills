@@ -68,8 +68,9 @@ Run from inside a clone of the PR's repo — no checkout needed.
      answered with a reason that holds, nothing missing or wrong on the spec axis, CI green and
      mergeable. Suggestions ride along as non-blocking comments; they never justify another round.
    - **request changes** — any blocking finding, or a spec gap.
-   - **comment** — no blocking findings, but CI or mergeability is red, or the spec couldn't be
-     checked.
+   - **comment** — no blocking findings, but CI or mergeability is red, or a spec exists that
+     couldn't be fetched. With no spec at all, the verdict rests on the bug axis, and the report
+     says the spec wasn't checked.
 
 7. **Post the round.** Every round — the first review, every re-review, every "another round" —
    ends with the kept findings on the PR, without waiting to be asked. Write
