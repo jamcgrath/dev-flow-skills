@@ -41,7 +41,8 @@ Run from inside a clone of the PR's repo — no checkout needed.
    background), then run the bug axis while it works.
    - **Spec subagent prompt:** the PR number and `gh pr diff {N}`, the ticket text, and the brief:
      "Report (a) what the ticket asks for that is missing or partial, (b) what looks implemented but
-     wrong, (c) behaviour the ticket didn't ask for. Quote the ticket line for each. Under 400 words."
+     wrong, (c) behaviour the ticket didn't ask for. Quote the ticket line for each. Leave out
+     what the ticket and diff agree on."
    - **Bug axis:** built-in `/code-review <level> {N}`. No `--comment`, no `--fix` — nothing reaches
      the PR before step 5 has filtered it.
 
