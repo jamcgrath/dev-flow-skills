@@ -1,6 +1,6 @@
 ---
 name: verify-ticket
-description: Check an externally written ticket, issue or brief against the actual codebase before planning. Fetches it (Jira via Rovo, a GitHub issue via gh, or pasted text) with any handoff or research notes, cross-references every file, component, function and term against the repo, and writes a corrected .dev-flow/<task>/TICKET_CONTEXT.md. Optional; skip it for a task you defined yourself. Use when the user says "verify ticket", "validate this ticket against the code", or "check the ticket before planning".
+description: Check an externally written ticket, issue or brief against the actual codebase before planning. Fetches it (Jira via the Atlassian MCP, a GitHub issue via gh, or pasted text) with any handoff or research notes, cross-references every file, component, function and term against the repo, and writes a corrected .dev-flow/<task>/TICKET_CONTEXT.md. Optional; skip it for a task you defined yourself. Use when the user says "verify ticket", "validate this ticket against the code", or "check the ticket before planning".
 ---
 
 # verify-ticket
@@ -25,19 +25,20 @@ a wrong ticket.
    optional, zero or more.
 
 2. **Fetch it** from whichever source it is:
-   - **Jira** → the **Atlassian Rovo MCP** (`getJiraIssue` for title/description/acceptance/labels;
-     `lookupJiraAccountId` / `searchJiraIssuesUsingJql` only to resolve the key or related issues).
+   - **Jira** → the **Atlassian MCP** (`getJiraIssue` for title/description/acceptance/labels;
+     `searchJiraIssuesUsingJql` only to find related issues).
    - **GitHub issue** → `gh issue view <n> --json title,body,labels` (accepts a number or URL).
    - **Pasted text** → use it directly.
    - **Supplementary files** (if any) → read each path directly.
-   If the fetch tool you need (Rovo / `gh`) isn't available, say so in one line and either take the
+   If the fetch tool you need (the Atlassian MCP / `gh`) isn't available, say so in one line and either take the
    text pasted instead or stop — don't work around it.
 
 3. **Extract every concrete reference** the ticket — and any supplementary files — make: file names,
    component names, function names, routes, env vars, and domain terminology.
 
-4. **Cross-reference each against the current repo** with file search + grep. Hand the broad
-   searching to an `Explore` subagent so it stays off the main thread. Classify each reference:
+4. **Cross-reference each against the current repo** with file search + grep. These are lookups
+   of named things, so do them yourself; hand one to an `Explore` subagent only when a reference
+   has to be hunted across a large codebase. Classify each reference:
    - **current** — exists as named, unchanged
    - **renamed** — exists under a different name (find and record the new one)
    - **deleted** — gone, nothing equivalent (flag)
@@ -92,10 +93,10 @@ a wrong ticket.
    carried"* so `plan-brief` leaves it alone; a note that **conflicts** with the ticket is flagged
    (Reality: *"ticket says … / note says …"*), never silently resolved.
 
-7. **Hand off — don't wait.** Confirm `TICKET_CONTEXT.md` is written, summarise the Flags out loud,
-   then **continue without pausing for answers** into `/plan-brief`. Don't turn a Flag into a
-   question: open forks travel to the PLAN gate in `plan-brief`'s Open Questions (run standalone,
-   they wait in `TICKET_CONTEXT.md`). The one exception is a **confabulation** (step 5): don't
+7. **Hand off — don't wait.** Confirm `TICKET_CONTEXT.md` is written and summarise the Flags out
+   loud. Inside `/dev-flow`, **continue without pausing for answers**; open forks travel to the PLAN
+   gate in `plan-brief`'s Open Questions. Run on its own, stop there; the forks wait in
+   `TICKET_CONTEXT.md`. Either way, don't turn a Flag into a question. The one exception is a **confabulation** (step 5): don't
    hand off — surface the evidence doc and let the human override-and-proceed or kill it (Guards).
 
 ## Guards

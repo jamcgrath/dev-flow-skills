@@ -24,7 +24,8 @@ rolls them up (see global CLAUDE.md).
    evidence — `.dev-flow/<task>/VERIFICATION.md` (verify-build's verdict) and
    `.dev-flow/<task>/TEST_AUDIT.md` (test adequacy), where `<task>` is the key from step 2, else the
    `.dev-flow/*` dir named for the branch slug with its type prefix stripped, else the sole
-   `.dev-flow/*` dir, else ask — so the body can **lead with the verification** a downstream
+   `.dev-flow/*` dir whose `VERIFICATION.md` `## Scope` HEAD is a commit in `<base>..HEAD`, else
+   treat the branch as not run through the flow — so the body can **lead with the verification** a downstream
    reviewer needs. **Carry `VERIFICATION.md`'s `## Attention order` across, don't recompute or flatten
    it**: it is already sorted weakest-oracle-first over widest reach, and a reviewer who reads one line
    of this PR should get the criterion most likely to be wrong — which `N adequate / N weak / N

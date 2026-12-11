@@ -14,8 +14,8 @@ a follow-up it surfaces is a note on the page, not a task it starts.
 
 1. **Locate the run.** A repo accumulates many run directories, so resolve `<task>` in this order: the first
    `[A-Z][A-Z0-9]+-[0-9]+` match in the branch name (as `/pr` does); else the `.dev-flow/*` dir whose
-   name matches the branch slug with its type prefix (`feature/`, `fix/`…) stripped; else the sole
-   `.dev-flow/*` dir; else **ask which run to debrief** rather than guess. **No `.dev-flow/<task>/`
+   name matches the branch slug with its type prefix (`feature/`, `fix/`…) stripped; else **ask
+   which run to debrief** rather than guess — a lone run dir may belong to another branch. **No `.dev-flow/<task>/`
    at all → stop and say so**: this needs a run that went through the flow.
    Then resolve `base` as the branch point, `git merge-base origin/<default branch> HEAD` — not the
    `base` in `ACCEPTANCE_TESTS.md`, which sits after the acceptance-test commits and would leave them

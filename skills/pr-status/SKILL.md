@@ -33,10 +33,10 @@ PR's own session: `/pr-fix` for your PRs, `/review-pr <PR#>` for someone else's.
 
 ## Notes
 - Start it with `/loop 20m /pr-status` in a session you keep open just for this.
-- **Unanswered** uses `/pr-fix`'s rule, so the count matches what it would pick up: an unresolved
-  thread whose last comment isn't yours, or a comment or comment/changes-requested review body
-  posted after your last top-level comment. An approval's body doesn't count, nor do top-level
-  comments from bot accounts (deploy previews); bot reviews and threads do.
+- **Unanswered** is `/pr-fix`'s rule less two kinds of comment `/pr-fix` still picks up: an
+  approval's body, and top-level comments from bot accounts (deploy previews). It counts an
+  unresolved thread whose last comment isn't yours, or a comment or comment/changes-requested review
+  body posted after your last top-level comment; bot reviews and threads count.
 - **To review** covers PRs requesting your review plus open PRs you've already reviewed. A PR you
   only commented on, without being asked or reviewing, isn't listed. One not updated in a sprint
   (14 days, `STALE_DAYS`) is hidden and counted in a closing line; your own PRs show at any age.
