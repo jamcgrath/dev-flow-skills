@@ -15,23 +15,15 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 ```
 /dev-flow <task>
   → route: feature or bug? · ticket or none? · readiness scan
-  → [verify-ticket]   feature path, only if there's an external ticket/issue/brief
-  → plan-brief (feature) | investigate-bug (bug)
-  → plan the approach
-       → ⏸ PLAN gate: decisive forks + conflicts + hand checks, plan, WAIT FOR APPROVAL
+  → [verify-ticket] → plan-brief (feature) | investigate-bug (bug)
+  → plan → ⏸ PLAN gate
   → branch off default (if needed) · persist PLAN.md
-  → author-acceptance-tests → commit (= base) → audit-tests
-       → audit's auto fixes (no criterion or expected value changes): apply → re-audit, one round
-       → ⏸ audit-gap checkpoint (inadequate with an ask fix, unsatisfiable, or either still there
-                                  after the round): proceed / strengthen / already met / rewrite-or-retire
+  → author-acceptance-tests → commit (= base) → audit-tests · ⏸ audit gap
   → build + commit each change
-  → code-review → triage → fix + commit → re-review a substantial increment
-       → ⏸ needs-decision checkpoint: take it + amend the test / keep the agreed behaviour / narrow it
+  → code-review → triage → fix + commit → re-review if substantial · ⏸ needs-decision
      · + security-review once the loop settles, when the diff touches a security surface
-  → verify-build on the settled diff (fresh subagent, strong model)
-       → ⏸ verify-build-failure checkpoint: retry / amend the test / proceed with gap / abandon
-  → ⏸ REVIEW gate: verdict + where to read + hand checks, the diff as a command
-       → change requested? commit → review it if substantial → verify-build again → back to this gate
+  → verify-build (fresh subagent) · ⏸ verify-build failure
+  → ⏸ REVIEW gate → change requested? back through verify-build to this gate
   → pr
 ```
 
@@ -46,8 +38,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    (Jira, GitHub issue, AI brief). Ask only if genuinely ambiguous.
 
    **Readiness scan, once, here:**
-   - **Tools:** confirm the path's tools are reachable (the Atlassian MCP, `gh`, browser, MCP). A missing one is a
-     blocker to report now, not mid-step.
+   - **Tools:** confirm the path's tools are reachable (the Atlassian MCP, `gh`, browser, MCP). A
+     missing one is a blocker to report now, not mid-step.
    - **Working tree + branch:** `git status`. Uncommitted changes would entangle the commits — note
      them so the plan says what to stage. On the default branch, step 5 branches before committing.
    - **Human-only prerequisites:** what the agent can't do — credentials and their scope, external
@@ -71,30 +63,26 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    deferral: put it as build it whole vs don't build it. **Put decisions to them, and only
    decisions:** anything you could settle by reading code, running a command or checking a tool is a
    fact — go and get it.
-
-   **Then name any conflict, separately from the forks.** A conflict is a constraint the plan *can't*
-   satisfy — two requirements that contradict, or one the codebase's conventions make impossible
-   within scope. Picking a side silently loses the other where the gate can't see it, so state which
-   constraints collide, what the plan does about it, and who owns the call if not the person at the
-   gate. Don't dress a conflict up as a fork with a fabricated option. No conflicts → say nothing;
-   never invent one.
+   **Then name any conflict, separately from the forks.** A conflict is a constraint the plan
+   *can't* satisfy — two requirements that contradict, or one the codebase's conventions make
+   impossible within scope. Picking a side silently loses the other where the gate can't see it, so
+   state which constraints collide, what the plan does about it, and who owns the call if not the
+   person at the gate. Don't dress a conflict up as a fork with a fabricated option. No conflicts →
+   say nothing; never invent one.
 
    **Then name what nothing in the flow can check.** A criterion whose layer the brief's Test Tooling
    flags with no tooling, that only a run the repo's CLAUDE.md or README says reaches live data could
    check, or that needs access the agent lacks (a login): list each with the reason. For each, the
    human either provides what's missing — a test login goes in `.dev-flow/<task>/ENVIRONMENT.md`,
    never in CLAUDE.md — or accepts it as a check they'll make by hand.
-
-   **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
+ **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
    **acceptance criteria, numbered** — the ticket's as corrected by verify-ticket and by the forks
-   decided here, or the plan's own without a ticket — then the detail. Add a **diagram** only when the approach branches, loops, fans out across files, or has steps that
-   depend on each other out of order — a
-   plain-text one in a fenced block, **never mermaid** (the terminal shows mermaid as source). Add a
-   **table of contents** only when the plan has 3+ sections or runs past a screen. Approval never
-   waits on a diagram.
+   decided here, or the plan's own without a ticket — then the detail. Add a **diagram** only when
+   the approach branches, loops, fans out across files, or has steps that depend on each other out
+   of order — a plain-text one in a fenced block, **never mermaid** (the terminal shows mermaid as
+   source). Add a **table of contents** only when the plan has 3+ sections or runs past a screen.
 
-   Then **wait for approval**, revising until approved. Plan mode blocks file writes, so the plan is
-   persisted in step 5.
+   Then **wait for approval**, revising until approved.
 
 5. **Branch, and persist the approved plan.** On approval, before any code change:
    - **Get on a task branch.** On the default branch, `git switch -c <branch>`, named from `<task>`
@@ -104,11 +92,10 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      it. Already on a non-default branch → use it.
    - **Write `.dev-flow/<task>/PLAN.md`** — the approved plan as it was on screen: same scope, same
      length, **no expansion**. Its numbered `## Acceptance criteria` section is the one list every
-     later step reads, so write the criteria exactly as approved; detail the human never saw silently
-     widens the bar they agreed to.
+     later step reads, so write the criteria exactly as approved.
 
      Record any conflict settled at the gate **under its own `## Accepted conflicts — not criteria`
-     heading**. Written into the prose, it gets a test authored for it and comes back `falsified`.
+     heading**, never in the prose, where it would get a test.
      Record each criterion the human accepted as a hand check under `## Checked by hand`, with what
      to check, and anything they provided in `ENVIRONMENT.md`.
 
@@ -140,40 +127,35 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      fixes and whatever the human sent back to `/author-acceptance-tests` in one pass, naming each fix
      in a line as it lands; it re-records `base` as for a strengthen, below. Before re-auditing,
      record each applied fix under `## Fixed at audit` in `ACCEPTANCE_TESTS.md` (the test, the fix in
-     a line, the strengthen commit), since the re-audit overwrites `TEST_AUDIT.md`. Re-audit as a new
+     a line, the strengthen commit). Re-audit as a new
      fresh subagent; after that, nothing is applied automatically: a test still `inadequate` or
      `unsatisfiable` is asked about with the options above, and a hole still open is announced.
 
-   - **Strengthen / rewrite / retire:** hand the flagged tests back to `/author-acceptance-tests`. It
-     re-commits them and **re-records the new sha as `base`**; then re-run `/audit-tests` as a new
-     fresh subagent. For an unsatisfiable test, strengthening is the wrong move — it makes an
-     impossible test harder, not possible; rewrite it into a form a conforming build can meet, or
-     retire it and carry the criterion unverified.
+   - **Strengthen / rewrite / retire:** hand the flagged tests back to `/author-acceptance-tests`.
+     It re-commits them and **re-records the new sha as `base`**; then re-run `/audit-tests` as a
+     new fresh subagent. Never strengthen an unsatisfiable test: rewrite it into a form a conforming
+     build can meet, or retire it and carry the criterion unverified.
    - **Already met:** the test passes because the behaviour already exists at `base`. Record the
-     criterion under `## Already met at base` in `ACCEPTANCE_TESTS.md`; `/verify-build` treats it as
-     preservation, so its test must still pass at HEAD.
-   - **Proceed anyway:** record the criteria under `## Accepted at audit` in `ACCEPTANCE_TESTS.md`, so
-     `/verify-build` lists them as accepted gaps rather than stopping on them.
+     criterion under `## Already met at base` in `ACCEPTANCE_TESTS.md`.
+   - **Proceed anyway:** record the criteria under `## Accepted at audit` in `ACCEPTANCE_TESTS.md`.
    - Both kinds at once → one question, and one re-author pass for whatever is handed back.
    - **No pause:** announce in one line and **name** the criteria rather than counting them
      ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
-     for the rest. `/verify-build` ranks them first and lists their code under `## Where to read`,
-     which the REVIEW gate carries.
+     for the rest.
 
 7. **Build — survey, then commit as you go.** Reuse what exists before adding anything — props,
    components, renderers, hooks, utilities, conventions — and say in a line why for each new
    abstraction. A reuse call that contradicts the approved plan is a scope breach to raise.
-
-   Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
+ Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
    drive-by refactors, extra flags or redundant deriveds. **Stay in scope**: the plan is the
    contract. Satisfy `ACCEPTANCE_TESTS.md`'s tests and contracts, and **never edit** a protected
    test outside an amendment a human approved at step 8 or 9 (any other edit is a tamper breach). An
-   existing, unprotected test that the approved plan's behaviour change makes wrong may be updated or
-   removed, in the commit that changes the behaviour, with its Decision Log naming the plan item;
-   never weaken one just to get green, and never `.skip` one. As
-   each self-contained change is done, run the repo's **lint + typecheck** (the commands it declares)
-   and a cheap smoke check (nothing the repo's CLAUDE.md or README says reaches live data), then
-   `/commit` it right away. The bar is shallow on purpose: step 9 runs the full matrix fresh.
+   existing, unprotected test that the approved plan's behaviour change makes wrong may be updated
+   or removed, in the commit that changes the behaviour, with its Decision Log naming the plan item;
+   never weaken one just to get green, and never `.skip` one. As each self-contained change is done,
+   run the repo's **lint + typecheck** (the commands it declares) and a cheap smoke check (nothing
+   the repo's CLAUDE.md or README says reaches live data), then `/commit` it right away. Step 9 runs
+   the full matrix.
 
    **A test that fails only sometimes gets its cause found, not a retry.** Don't rerun it until it
    passes, add a sleep or wait, raise a timeout, or skip it. A flip your change causes is a bug to
@@ -202,13 +184,11 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      realistic trigger (name the input that breaks it, or it lands here). Not fixed; one line to the
      REVIEW gate.
    - **needs-decision** — the fix collides with something already agreed. ⏸ below.
-
-   **Round 2+ — the increment, when it's substantial:** `<last-reviewed sha>..HEAD`. Re-review when
+ **Round 2+ — the increment, when it's substantial:** `<last-reviewed sha>..HEAD`. Re-review when
    the fixes are a batch (several findings at once, or a set from another reviewer) or one reaches
-   files or behaviour beyond what its finding named: that's where a round's own fixes introduce new
-   bugs. A small fix confined to its finding goes straight on to verification, which re-runs the
-   suite over it. A review that returns nothing after a single tool call didn't run: report it as
-   **not run**, never clean, and run it again if the increment needed one.
+   files or behaviour beyond what its finding named. A small fix confined to its finding goes
+   straight on to verification. A review that returns nothing after a single tool call didn't run:
+   report it as **not run**, never clean, and run it again if the increment needed one.
 
    **Stop when nothing actionable is left.** A consequence of this round's own fixes gets fixed; a
    pre-existing finding only when this change makes it reachable. A round that keeps surfacing
@@ -220,8 +200,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    > - **Take the fix and amend the test** — make both edits as **two commits**: the fix, then the
    >   test change on its own, touching only the protected paths it names. Record
    >   `## Approved test amendment (post-build)` in `ACCEPTANCE_TESTS.md` — the test commit's sha,
-   >   paths, approver, and `Changes ONLY:` — with `base` **unchanged**. Step 9 reconciles the diff
-   >   against it.
+   >   paths, approver, and `Changes ONLY:` — with `base` **unchanged**.
    > - **Keep the agreed behaviour** — drop the fix; it rides to the REVIEW gate as a deliberate
    >   decline, with the conflict named.
    > - **Narrow it** — a smaller fix that clears the finding without touching what was agreed.
@@ -259,26 +238,21 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
    No retry budget — each retry is the human's choice. Order the options to fit the verdict:
    - **Unsatisfiable test** → lead with *Amend*, and put the test and the proof that no conforming
-     build passes it in the question. A retry rebuilds working code and the red survives.
+     build passes it in the question.
    - **Any other `couldn't-verify` where the build is not implicated** — a criterion the verifier
      couldn't reach → lead with *Proceed*, naming the criterion and what would check it.
    - **Two `falsified` passes in a row** → before offering another retry, read the archived
      verdicts, write down the one assumption both builds shared, and make an observation that would
      come out differently if it were false. Put both in the question.
-
-   A retry that only fixes the named criteria needs no second review; one that reworks materially
-   more has outrun step 8 — say so, and re-review the increment before the gate, as step 8's round
-   2+ says.
+ A retry that only fixes the named criteria needs no second review; for one that reworks materially
+   more, say so and re-review the increment before the gate (step 8's round 2+).
 
    **On an amendment, `base` never moves.** Re-recording it to the amendment commit folds the build
    into the base, so `git diff <base>` no longer contains it and the tamper check and falsification
-   both pass on nothing. (Step 6's pre-build strengthen does re-record it — no build exists yet.) An
-   amended test also loses its oracle: red-at-base can't be re-measured, so `/verify-build` ranks it
-   with the weakest.
+   both pass on nothing. (Step 6's pre-build strengthen does re-record it — no build exists yet.)
 
 10. **⏸ REVIEW gate — always human, never skipped or auto-approved.** Read `review-gate.md` in
-   this skill's base directory and present the gate as it lays out: short enough to read in full,
-   the detail left in `.dev-flow/<task>/`.
+   this skill's base directory and present the gate as it lays out.
 
    Approval is a plain reply, not a question. **A decision the human must make before the PR** — a
    caller an accepted conflict doesn't name, a follow-up to scope — goes in an AskUserQuestion after
@@ -286,15 +260,15 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
    **A change asked for at the gate goes back through verification:** commit it, review the
    increment when it's substantial (step 8's round 2+), spawn `/verify-build` as in step 9, and
-   present this gate again as `(round <n>)`, as `review-gate.md` describes.
+   present this gate again as `(round <n>)`.
 
 11. **PR.** `/pr`. (CI or bot comments afterwards → `/pr-fix`. A visual walkthrough of the run →
    `/debrief`, opt-in.)
 
 ## Guards
-- **Three subagents, no more.** `Explore` for recon that would flood the context, `/audit-tests`, `/verify-build` — each buys a
-  context the build can't see. No subagent to re-check your own work, and no reviewer beyond
-  `/code-review` and step 8's conditional `/security-review`.
+- **Three subagents, no more.** `Explore` for recon that would flood the context, `/audit-tests`,
+  `/verify-build` — each buys a context the build can't see. No subagent to re-check your own work,
+  and no reviewer beyond `/code-review` and step 8's conditional `/security-review`.
 - **Opt-in.** The flow runs only when `/dev-flow` is invoked or its steps are run by hand; otherwise
   stay conversational.
 - **Scope.** Anything extra you notice → a follow-up at the end.
