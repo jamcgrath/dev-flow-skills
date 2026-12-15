@@ -123,7 +123,7 @@ dev-flow-skills/
   .claude-plugin/marketplace.json   # makes the set installable as a plugin
   skills/<name>/SKILL.md            # one folder per skill — auto-discovered; a skill's
                                     # helper script sits beside it (pr-status/pr_status.py)
-  scripts/validate-skills.js        # structural lint — frontmatter + dead cross-references
+  scripts/validate-skills.js        # structural lint — frontmatter, skill length + dead cross-references
   scripts/run-skill-evals.js        # behavioural evals for audit-tests and verify-build
   scripts/check-private-terms.js    # blocks private names in commits and PR text (see below)
   .githooks/                        # the hooks that run it
