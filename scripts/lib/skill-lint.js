@@ -17,6 +17,11 @@
 // your own description, not an error.
 const MAX_DESCRIPTION_LENGTH = 1536;
 
+// After compaction Claude Code re-attaches only the first 20,000 characters of
+// an invoked skill, counting a "Base directory" header it prepends, and drops
+// the rest. The margin below that leaves room for the header.
+const MAX_BODY_LENGTH = 19800;
+
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 // Slash commands that are Claude Code built-ins or come from another plugin,
@@ -109,6 +114,11 @@ function lintSkillContent(dirName, content) {
     warnings.push(`description is ${fm.description.length} chars; Claude Code truncates description + when_to_use at ${MAX_DESCRIPTION_LENGTH}, so the tail will not be seen`);
   }
 
+  const body = content.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n/, '').trim();
+  if (body.length > MAX_BODY_LENGTH) {
+    errors.push(`body is ${body.length} chars, over the ${MAX_BODY_LENGTH} limit; Claude Code cuts the end off a longer skill after compaction, so trim it or move detail to a file the skill reads`);
+  }
+
   return { errors, warnings };
 }
 
@@ -146,6 +156,7 @@ function lintReferences(relPath, content, knownSkills, exists) {
 
 module.exports = {
   MAX_DESCRIPTION_LENGTH,
+  MAX_BODY_LENGTH,
   EXTERNAL_COMMANDS,
   stripFencedCodeBlocks,
   parseFrontmatter,

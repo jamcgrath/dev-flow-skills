@@ -9,6 +9,7 @@ const {
   lintSkillContent,
   lintReferences,
   MAX_DESCRIPTION_LENGTH,
+  MAX_BODY_LENGTH,
 } = require('./skill-lint');
 
 const skill = (name, description) =>
@@ -67,6 +68,17 @@ test('an over-long description warns but does not error', () => {
 test('a description at exactly the limit does not warn', () => {
   const r = lintSkillContent('dev-flow', skill('dev-flow', 'x'.repeat(MAX_DESCRIPTION_LENGTH)));
   assert.deepEqual(r.warnings, []);
+});
+
+test('a body over the limit is an error', () => {
+  const r = lintSkillContent('dev-flow', `---\nname: dev-flow\ndescription: d\n---\n\n${'x'.repeat(MAX_BODY_LENGTH + 1)}\n`);
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /after compaction/);
+});
+
+test('a body at exactly the limit passes, and frontmatter does not count', () => {
+  const r = lintSkillContent('dev-flow', `---\nname: dev-flow\ndescription: d\n---\n\n${'x'.repeat(MAX_BODY_LENGTH)}\n`);
+  assert.deepEqual(r.errors, []);
 });
 
 // ─── cross-references: the check this lint exists for ────────────────────────
