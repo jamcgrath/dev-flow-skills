@@ -81,7 +81,8 @@ function realish(p) {
 
 /**
  * A shell command split into simple commands, each a list of words, the way the shell reads it:
- * quotes join and unquote words, operators split only outside quotes, heredoc bodies are skipped.
+ * quotes join and unquote words, operators split only outside quotes, comments and heredoc bodies
+ * are skipped.
  * Expansions (`$x`, `$(…)`) are left as text; the guard doesn't try to evaluate them.
  */
 function simpleCommands(s) {
@@ -107,7 +108,9 @@ function simpleCommands(s) {
     else if (c === "'") i = quoted(i + 1, "'");
     else if (c === '$' && s[i + 1] === "'") i = quoted(i + 2, "'");
     else if (c === '"') i = quoted(i + 1, '"');
-    else if (c === '<' && s[i + 1] === '<' && s[i + 2] !== '<') {
+    else if (c === '#' && word === null) { const nl = s.indexOf('\n', i); i = nl < 0 ? s.length : nl; } // comment
+    else if (c === '<' && s[i + 1] === '<' && s[i + 2] === '<') { endWord(); i += 3; } // here-string: one word, no body
+    else if (c === '<' && s[i + 1] === '<') {
       endWord();
       let j = i + 2;
       if (s[j] === '-') j++;
@@ -149,7 +152,7 @@ function commandWords(words) {
   return words.slice(k);
 }
 
-/** True when a shell command runs `git … push` or `gh … pr create`, including inside `sh -c` and `eval`. */
+/** True when a shell command runs `git … push` or `gh … pr create|new`, including inside `sh -c` and `eval`. */
 function isPushOrPr(command) {
   for (const raw of simpleCommands(command)) {
     const words = commandWords(raw);
@@ -176,7 +179,7 @@ function isPushOrPr(command) {
       args.push(words[i]);
     }
     if (tool === 'git' && (args[0] === 'push' || aliases[args[0]] === 'push')) return true;
-    if (tool === 'gh' && args[0] === 'pr' && args[1] === 'create') return true;
+    if (tool === 'gh' && args[0] === 'pr' && (args[1] === 'create' || args[1] === 'new')) return true;
   }
   return false;
 }

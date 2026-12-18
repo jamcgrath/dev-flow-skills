@@ -30,6 +30,9 @@ test('push and PR commands are found however they are written', () => {
     'git \\\npush origin HEAD',
     'git -c alias.ship=push ship',
     'git commit -q -F - <<EOF\nsubject\nEOF\ngit push',
+    "# it's approved\ngit push -u origin HEAD",
+    'grep -q ok <<< "$out"\ngit push',
+    'gh pr new --fill',
   ]) assert.equal(isPushOrPr(c), true, c);
 });
 
@@ -44,6 +47,8 @@ test('other git and gh commands, and commands that only mention a push, are not 
     'grep -rn "git push" .',
     'echo "gh pr create" > notes.md',
     'echo git push',
+    'git commit -m x  # commit only (git push waits for the gate)',
+    'git status # then; git push',
     "git commit -q -F - <<'EOF'\nSubject\n\nApproach: git push is blocked until the gate.\nEOF",
   ]) assert.equal(isPushOrPr(c), false, c);
 });
