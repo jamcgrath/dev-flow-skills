@@ -12,14 +12,22 @@ a follow-up it surfaces is a note on the page, not a task it starts.
 
 ## Steps
 
-1. **Locate the run.** A repo accumulates many run directories, so resolve `<task>` in this order: the first
-   `[A-Z][A-Z0-9]+-[0-9]+` match in the branch name (as `/pr` does); else the `.dev-flow/*` dir whose
-   name matches the branch slug with its type prefix (`feature/`, `fix/`…) stripped; else **ask
-   which run to debrief** rather than guess — a lone run dir may belong to another branch. **No `.dev-flow/<task>/`
-   at all → stop and say so**: this needs a run that went through the flow.
+1. **Locate the run.** A repo accumulates many run directories, so resolve `<task>` in this order: a
+   task the request names; else the first `[A-Z][A-Z0-9]+-[0-9]+` match in the branch name (as `/pr`
+   does); else the `.dev-flow/*` dir whose name matches the branch slug with its type prefix
+   (`feature/`, `fix/`…) stripped; else **ask which run to debrief** rather than guess — a lone run
+   dir may belong to another branch. **No `.dev-flow/<task>/` at all → stop and say so**: this needs
+   a run that went through the flow.
    Then resolve `base` as the branch point, `git merge-base origin/<default branch> HEAD` — not the
    `base` in `ACCEPTANCE_TESTS.md`, which sits after the acceptance-test commits and would leave them
    off the page.
+
+   **A run that isn't the checked-out branch** (named in the request, its branch merged or deleted)
+   → take the range from its PR, `gh pr list --state all --search <task> --json number,headRefName`
+   — keep only a PR whose `headRefName` contains `<task>`, since the search also matches PRs that
+   merely mention it — then `gh pr view <n> --json commits`. `base` is the first commit's parent,
+   and the last commit stands in for `HEAD` in every step below. Read by sha; never check the
+   branch out. No PR and no branch → ask for the range.
 
 2. **Gather the evidence — read-only, and nothing from memory.** Everything the page says must trace
    to one of these:
