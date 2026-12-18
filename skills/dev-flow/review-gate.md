@@ -25,6 +25,9 @@ blank line between items. In this order:
 
 Close with one line: nothing is pushed; approve, or say what to change.
 
+**On approval**, write `.dev-flow/<task>/REVIEW_APPROVED` before `/pr`: until it exists, a hook
+blocks `git push` and `gh pr create` on the task's branch.
+
 **Round n.** After a change asked for at the gate, present it again as `(round <n>)`: what changed
 since the last round (the commits, and the increment review's result, or that the change was small
 enough not to need one), the new verdict, its `## Where to read`, and the increment's diff. Repeat

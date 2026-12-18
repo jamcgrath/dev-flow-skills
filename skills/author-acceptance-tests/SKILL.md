@@ -120,7 +120,8 @@ manifest; you don't implement the feature.
    - <path>            (+ content hash, only on the can't-commit fallback)
 
    ## Approved test amendment (post-build)   — omit unless one was approved
-   <sha> — "<commit subject>". Approved by <who> at the <needs-decision | verify-build> checkpoint on <date>.
+   Paths: <each protected path it may edit — recorded before the edit, so the guard hook allows it>
+   <sha, once committed> — "<commit subject>". Approved by <who> at the <needs-decision | verify-build> checkpoint on <date>.
    Changes ONLY: <each edit, and why it was the test that was wrong rather than the build>
    `base` above is unchanged so the code diff stays whole; a tamper check must treat this one
    commit's edits to <paths> as authorised. No re-audit at base: the build already exists, so

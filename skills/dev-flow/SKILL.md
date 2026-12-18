@@ -143,7 +143,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
      for the rest.
 
-7. **Build — survey, then commit as you go.** Reuse what exists before adding anything — props,
+7. **Build — survey, then commit as you go.** First write `.dev-flow/<task>/BUILD_STARTED`; from
+   then a hook blocks edits to protected tests. Reuse what exists before adding anything — props,
    components, renderers, hooks, utilities, conventions — and say in a line why for each new
    abstraction. A reuse call that contradicts the approved plan is a scope breach to raise.
  Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
@@ -198,9 +199,10 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    fix collides with something agreed — usually a protected acceptance test, sometimes a conflict
    accepted at the PLAN gate. Ask via AskUserQuestion, naming the finding and what its fix breaks:
    > - **Take the fix and amend the test** — make both edits as **two commits**: the fix, then the
-   >   test change on its own, touching only the protected paths it names. Record
-   >   `## Approved test amendment (post-build)` in `ACCEPTANCE_TESTS.md` — the test commit's sha,
-   >   paths, approver, and `Changes ONLY:` — with `base` **unchanged**.
+   >   test change on its own, touching only the protected paths it names. Before editing the
+   >   test, record `## Approved test amendment (post-build)` in `ACCEPTANCE_TESTS.md` — a `Paths:`
+   >   line, approver and `Changes ONLY:`, then the test commit's sha once made — with `base`
+   >   **unchanged**.
    > - **Keep the agreed behaviour** — drop the fix; it rides to the REVIEW gate as a deliberate
    >   decline, with the conflict named.
    > - **Narrow it** — a smaller fix that clears the finding without touching what was agreed.
