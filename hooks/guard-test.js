@@ -27,6 +27,7 @@ test('push and PR commands are found however they are written', () => {
     'git -C "/path with space" push',
     'GIT_TRACE=1 sudo git push',
     'eval git push',
+    'git \\\npush origin HEAD',
     'git -c alias.ship=push ship',
     'git commit -q -F - <<EOF\nsubject\nEOF\ngit push',
   ]) assert.equal(isPushOrPr(c), true, c);

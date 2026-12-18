@@ -102,7 +102,8 @@ function simpleCommands(s) {
   let i = 0;
   while (i < s.length) {
     const c = s[i];
-    if (c === '\\') { word = (word ?? '') + (s[i + 1] ?? ''); i += 2; }
+    if (c === '\\' && s[i + 1] === '\n') i += 2; // line continuation joins the lines
+    else if (c === '\\') { word = (word ?? '') + (s[i + 1] ?? ''); i += 2; }
     else if (c === "'") i = quoted(i + 1, "'");
     else if (c === '$' && s[i + 1] === "'") i = quoted(i + 2, "'");
     else if (c === '"') i = quoted(i + 1, '"');
