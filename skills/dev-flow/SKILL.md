@@ -232,7 +232,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    >   then spawn a new `/verify-build`.
    > - **Amend the test** — *only* when the defect is in the test: a bad regex, an assertion pinned to
    >   a value this task legitimately changes, a prior task's protected test this change contradicts.
-   >   Commit the test change on its own and record the amendment as at step 8, `base` unchanged, with
+   >   Record the amendment as at step 8, then commit the test change on its own, `base` unchanged, with
    >   `Changes ONLY:` precise enough that `/verify-build` can fail the diff against it. Then spawn a
    >   new `/verify-build`.
    > - **Proceed to the gate with the gap noted** — carry the verdict to the REVIEW gate as it stands.
