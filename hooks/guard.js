@@ -61,7 +61,7 @@ function protectedPaths(manifestText) {
   return listed.filter((p) => !amended.includes(p));
 }
 
-/** realpath of the nearest existing ancestor, with the missing tail re-appended. */
+/** On-disk realpath (true case on macOS) of the nearest existing ancestor, plus the missing tail. */
 function realish(p) {
   let head = path.resolve(p);
   const tail = [];
@@ -71,12 +71,15 @@ function realish(p) {
     tail.unshift(path.basename(head));
     head = parent;
   }
-  return path.join(fs.realpathSync(head), ...tail);
+  return path.join(fs.realpathSync.native(head), ...tail);
 }
 
-/** True when a shell command runs `git … push` or `gh … pr create` in any of its segments. */
+/**
+ * True when a shell command runs `git … push` or `gh … pr create` in any of its segments. Quotes and
+ * backslashes are dropped first, so `"git" push` and `bash -c 'git push'` are caught too.
+ */
 function isPushOrPr(command) {
-  for (const segment of command.split(/&&|\|\||[;&|\n()]/)) {
+  for (const segment of command.replace(/["'`\\]/g, ' ').split(/&&|\|\||[;&|\n()]/)) {
     const words = segment.trim().split(/\s+/).filter(Boolean);
     const at = words.findIndex((w) => /^(?:git|gh)$/.test(path.basename(w)));
     if (at < 0) continue;
@@ -103,7 +106,7 @@ function decide(input) {
   const isBash = input.tool_name === 'Bash' && isPushOrPr(String(toolInput.command || ''));
   if (!isEdit && !isBash) return null;
 
-  const root = fs.realpathSync(git(cwd, ['rev-parse', '--show-toplevel']));
+  const root = fs.realpathSync.native(git(cwd, ['rev-parse', '--show-toplevel']));
   if (!fs.existsSync(path.join(root, '.dev-flow'))) return null;
   const branch = git(cwd, ['symbolic-ref', '--short', '-q', 'HEAD']);
   const task = branch && findTask(root, branch);
