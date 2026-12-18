@@ -57,8 +57,13 @@ function protectedPaths(manifestText) {
     .map((l) => l.match(/^\s*[-*]\s+`?([^\s`]+)`?/))
     .filter(Boolean)
     .map((m) => normalise(m[1]));
-  const amended = secs.filter((s) => s.heading.startsWith('Approved test amendment')).map((s) => s.body).join('\n');
-  return listed.filter((p) => !amended.includes(p));
+  // Whole tokens only: amending tests/a.test.tsx must not free tests/a.test.ts.
+  const amended = new Set(secs
+    .filter((s) => s.heading.startsWith('Approved test amendment'))
+    .flatMap((s) => s.body.split(/[\s,`'"()]+/))
+    .filter(Boolean)
+    .map(normalise));
+  return listed.filter((p) => !amended.has(p));
 }
 
 /** On-disk realpath (true case on macOS) of the nearest existing ancestor, plus the missing tail. */
@@ -75,24 +80,101 @@ function realish(p) {
 }
 
 /**
- * True when a shell command runs `git … push` or `gh … pr create` in any of its segments. Quotes and
- * backslashes are dropped first, so `"git" push` and `bash -c 'git push'` are caught too.
+ * A shell command split into simple commands, each a list of words, the way the shell reads it:
+ * quotes join and unquote words, operators split only outside quotes, heredoc bodies are skipped.
+ * Expansions (`$x`, `$(…)`) are left as text; the guard doesn't try to evaluate them.
  */
+function simpleCommands(s) {
+  const cmds = [[]];
+  const heredocs = [];
+  let word = null;
+  const endWord = () => { if (word !== null) { cmds[cmds.length - 1].push(word); word = null; } };
+  const endCmd = () => { endWord(); if (cmds[cmds.length - 1].length) cmds.push([]); };
+  const quoted = (from, close) => {
+    let j = from;
+    let buf = '';
+    while (j < s.length && s[j] !== close) {
+      if (close === '"' && s[j] === '\\' && j + 1 < s.length) { buf += s[j + 1]; j += 2; } else buf += s[j++];
+    }
+    word = (word ?? '') + buf;
+    return j + 1;
+  };
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\') { word = (word ?? '') + (s[i + 1] ?? ''); i += 2; }
+    else if (c === "'") i = quoted(i + 1, "'");
+    else if (c === '$' && s[i + 1] === "'") i = quoted(i + 2, "'");
+    else if (c === '"') i = quoted(i + 1, '"');
+    else if (c === '<' && s[i + 1] === '<' && s[i + 2] !== '<') {
+      endWord();
+      let j = i + 2;
+      if (s[j] === '-') j++;
+      while (s[j] === ' ' || s[j] === '\t') j++;
+      let delim = '';
+      while (j < s.length && !/[\s;&|()<>]/.test(s[j])) { if (!`'"\\`.includes(s[j])) delim += s[j]; j++; }
+      heredocs.push(delim);
+      i = j;
+    } else if (c === '\n') {
+      endCmd();
+      i++;
+      for (const delim of heredocs.splice(0)) {
+        while (i < s.length) {
+          const nl = s.indexOf('\n', i);
+          const line = s.slice(i, nl < 0 ? s.length : nl);
+          i = nl < 0 ? s.length : nl + 1;
+          if (line.replace(/^\t+/, '') === delim) break;
+        }
+      }
+    } else if (';&|()'.includes(c)) { endCmd(); i++; }
+    else if (c === ' ' || c === '\t') { endWord(); i++; }
+    else { word = (word ?? '') + c; i++; }
+  }
+  endCmd();
+  return cmds.filter((w) => w.length);
+}
+
+const WRAPPERS = new Set(['sudo', 'env', 'command', 'nohup', 'time', 'exec']);
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash']);
+const VALUE_OPTIONS = {
+  git: new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env']),
+  gh: new Set(['-R', '--repo']),
+};
+
+/** The command's own words: leading VAR=value assignments and wrappers like sudo are dropped. */
+function commandWords(words) {
+  let k = 0;
+  while (k < words.length && (/^[A-Za-z_]\w*=/.test(words[k]) || WRAPPERS.has(path.basename(words[k])))) k++;
+  return words.slice(k);
+}
+
+/** True when a shell command runs `git … push` or `gh … pr create`, including inside `sh -c` and `eval`. */
 function isPushOrPr(command) {
-  for (const segment of command.replace(/["'`\\]/g, '').split(/&&|\|\||[;&|\n()]/)) {
-    const words = segment.trim().split(/\s+/).filter(Boolean);
-    const at = words.findIndex((w) => /^(?:git|gh)$/.test(path.basename(w)));
-    if (at < 0) continue;
-    const tool = path.basename(words[at]);
+  for (const raw of simpleCommands(command)) {
+    const words = commandWords(raw);
+    if (!words.length) continue;
+    const tool = path.basename(words[0]);
+    if (SHELLS.has(tool)) {
+      const at = words.indexOf('-c');
+      if (at > 0 && at + 1 < words.length && isPushOrPr(words[at + 1])) return true;
+      continue;
+    }
+    if (tool === 'eval') { if (isPushOrPr(words.slice(1).join(' '))) return true; continue; }
+    if (tool !== 'git' && tool !== 'gh') continue;
     const args = [];
-    for (let i = at + 1; i < words.length; i++) {
+    const aliases = {};
+    for (let i = 1; i < words.length; i++) {
       if (words[i].startsWith('-')) {
-        if (tool === 'git' && /^-[Cc]$/.test(words[i])) i++;
+        if (VALUE_OPTIONS[tool].has(words[i])) {
+          const alias = tool === 'git' && words[i] === '-c' && /^alias\.([^=]+)=(.*)$/.exec(words[i + 1] || '');
+          if (alias) aliases[alias[1]] = alias[2].trim().split(/\s+/)[0];
+          i++;
+        }
         continue;
       }
       args.push(words[i]);
     }
-    if (tool === 'git' && args[0] === 'push') return true;
+    if (tool === 'git' && (args[0] === 'push' || aliases[args[0]] === 'push')) return true;
     if (tool === 'gh' && args[0] === 'pr' && args[1] === 'create') return true;
   }
   return false;
@@ -117,7 +199,8 @@ function decide(input) {
     if (!fs.existsSync(path.join(taskDir, 'PLAN.md'))) return null;
     if (fs.existsSync(path.join(taskDir, 'REVIEW_APPROVED'))) return null;
     return `dev-flow: task ${task} hasn't passed its REVIEW gate, so nothing is pushed and no PR is opened yet. ` +
-      `Present the REVIEW gate (dev-flow step 10); the human's approval writes .dev-flow/${task}/REVIEW_APPROVED.`;
+      `Present the REVIEW gate (dev-flow step 10); the human's approval writes .dev-flow/${task}/REVIEW_APPROVED. ` +
+      'If this task passed its gate before the guard existed, ask the human whether to create that file.';
   }
 
   if (!fs.existsSync(path.join(taskDir, 'BUILD_STARTED'))) return null;

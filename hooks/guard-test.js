@@ -20,17 +20,47 @@ test('push and PR commands are found however they are written', () => {
     'cd x && gh pr create --fill',
     '/usr/bin/git push',
     'gi"t" pu\\sh',
+    "$'git' push",
+    'gh -R owner/repo pr create',
+    'gh --repo owner/repo pr create --fill',
+    'git --git-dir .git push',
+    'git -C "/path with space" push',
+    'GIT_TRACE=1 sudo git push',
+    'eval git push',
+    'git -c alias.ship=push ship',
+    'git commit -q -F - <<EOF\nsubject\nEOF\ngit push',
   ]) assert.equal(isPushOrPr(c), true, c);
 });
 
-test('other git and gh commands are not push or PR', () => {
+test('other git and gh commands, and commands that only mention a push, are not push or PR', () => {
   for (const c of [
     'git commit -m "push the fix"',
+    'git commit -m "wip; git push later"',
     'git log --oneline',
     'gh pr view 12',
     'gh pr list',
     'npm run push',
+    'grep -rn "git push" .',
+    'echo "gh pr create" > notes.md',
+    'echo git push',
+    "git commit -q -F - <<'EOF'\nSubject\n\nApproach: git push is blocked until the gate.\nEOF",
   ]) assert.equal(isPushOrPr(c), false, c);
+});
+
+test('an amendment frees only the exact paths it names', () => {
+  const { protectedPaths } = require('./guard');
+  const manifest = [
+    '## Acceptance test files (protected — builder must satisfy, not edit)',
+    '- tests/a.test.ts',
+    '- tests/a.test.tsx',
+    '- login.spec.ts',
+    '- e2e/login.spec.ts',
+    '',
+    '## Approved test amendment (post-build)',
+    'Paths: `tests/a.test.tsx`, e2e/login.spec.ts',
+    '',
+  ].join('\n');
+  assert.deepEqual(protectedPaths(manifest), ['tests/a.test.ts', 'login.spec.ts']);
 });
 
 test('on a case-insensitive filesystem, a differently cased path to a protected test is still blocked', (t) => {
