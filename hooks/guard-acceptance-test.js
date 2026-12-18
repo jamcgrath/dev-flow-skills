@@ -210,6 +210,17 @@ test('8: when two task dirs match, the longest name wins', () => {
   assert.equal(edit(dir, PROTECTED_A).status, 2);
 });
 
+test('8: when two task dirs match, the shorter one building does not guard the longer one', () => {
+  const dir = repo({
+    branch: 'feature/guard-hooks-x',
+    tasks: [
+      { name: 'guard', manifest: manifest(), buildStarted: true },
+      { name: 'guard-hooks', manifest: manifest(), buildStarted: false },
+    ],
+  });
+  assert.equal(edit(dir, PROTECTED_A).status, 0);
+});
+
 // ─── 9. Fail open ────────────────────────────────────────────────────────────
 
 test('9: malformed stdin exits 0', () => {
@@ -263,7 +274,7 @@ test('11: the REVIEW gate layout writes REVIEW_APPROVED on approval', () => {
 
 test('11: the amendment template records its paths before the test edit', () => {
   const body = read('skills/author-acceptance-tests/SKILL.md');
-  const tmpl = body.split('## Approved test amendment (post-build)')[1].split('## Criterion')[0];
+  const tmpl = body.split('## Approved test amendment (post-build)').at(-1).split('## Criterion')[0];
   assert.match(tmpl, /Paths:/);
   const skill = read('skills/dev-flow/SKILL.md');
   assert.match(skill, /before (?:editing|the test edit|you edit)/i);
