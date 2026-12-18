@@ -46,6 +46,11 @@ a follow-up it surfaces is a note on the page, not a task it starts.
    | **Commit timeline** | ≥3 commits since `base` | how it got built up |
    | **Move map** | any `R` (rename/move) entry in `--name-status` | what went where |
 
+   **Tests and fixture data are not where the weight landed.** Tests, and data files of records
+   (sample, seed or snapshot JSON, CSV and the like), are sized apart from source: bars and directory
+   subtotals count source alone, and tests and fixtures are listed in the map marked as such, with
+   their `+`/`−` as numbers and no bar.
+
    **Layer by dependency depth, never by directory or a guessed stack** (UI → hook → service → data
    is wrong in most repos): what references nothing else in the change at one end, what everything
    points at at the other, so edges run one way and never cross a node. Direction comes from imports
@@ -56,7 +61,10 @@ a follow-up it surfaces is a note on the page, not a task it starts.
 4. **Write `.dev-flow/<task>/DEBRIEF.html`.** What's on the page is fixed; how it looks is yours —
    no template, and no need to match the last one. If a visual-design skill is installed
    (`frontend-design` or similar), read it first and follow it. It must carry:
-   - **Header** — task, branch, `N commits · N files · +X −Y`, the PR, the verification verdict.
+   - **Header** — task, branch, `N commits · N files · +X −Y`, the PR, and the verification verdict
+     with the range it covered (`VERIFICATION.md`'s `base..HEAD`): "`<verdict>` up to `<sha>`", and
+     any commit after that range named as not covered. No range recorded → say so, rather than
+     letting the verdict stand for every commit.
    - **The short version** — plain prose at the very top that reloads the task into the head of the
      person who did it, days later: what the task was, what got done, where it stands, what's still
      open. Their own vocabulary is fine; no shas, paths or counts. A couple of sentences for a small
@@ -68,7 +76,8 @@ a follow-up it surfaces is a note on the page, not a task it starts.
    - **Commits** — **every** commit since `base`, oldest first: sha (linked), subject, the Intent line
      from its Decision Log, and the files it touched. When the commit timeline view fires, it *is*
      this section, never a second copy of the same rows.
-   - **Files changed** — every path with its status and churn.
+   - **Files changed** — every path with its status, churn and link. When the churn map fires, it
+     *is* this section, as with the commit timeline, so it carries all of that for every file.
    - **Artifacts** — a link to every `.dev-flow/<task>/` file present, and to the PR.
 
    **Anything nameable is a link wherever a link exists.** A commit sha → `<repo-url>/commit/<sha>`;
