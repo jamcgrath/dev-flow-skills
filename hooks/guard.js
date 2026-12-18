@@ -79,7 +79,7 @@ function realish(p) {
  * backslashes are dropped first, so `"git" push` and `bash -c 'git push'` are caught too.
  */
 function isPushOrPr(command) {
-  for (const segment of command.replace(/["'`\\]/g, ' ').split(/&&|\|\||[;&|\n()]/)) {
+  for (const segment of command.replace(/["'`\\]/g, '').split(/&&|\|\||[;&|\n()]/)) {
     const words = segment.trim().split(/\s+/).filter(Boolean);
     const at = words.findIndex((w) => /^(?:git|gh)$/.test(path.basename(w)));
     if (at < 0) continue;

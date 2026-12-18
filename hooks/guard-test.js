@@ -19,6 +19,7 @@ test('push and PR commands are found however they are written', () => {
     "bash -c 'git push --force'",
     'cd x && gh pr create --fill',
     '/usr/bin/git push',
+    'gi"t" pu\\sh',
   ]) assert.equal(isPushOrPr(c), true, c);
 });
 
