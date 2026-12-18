@@ -1,6 +1,6 @@
 ---
 name: debrief
-description: Optional epilogue for a finished /dev-flow run. Reads the branch's commits and diff plus the .dev-flow/<task>/ artifacts and renders one self-contained interactive HTML page, .dev-flow/<task>/DEBRIEF.html, showing what was asked, what shipped, where the change landed and how it was built, with diagrams picked from the shape of the diff. Writes that one file and nothing else. Needs a task that went through the flow. Use when the user says "debrief", "/debrief", "what did we just do", or wants a visual walkthrough of a completed task.
+description: Optional epilogue for a finished /dev-flow run. Reads the branch's commits and diff plus the .dev-flow/<task>/ artifacts and renders one self-contained interactive HTML page, .dev-flow/<task>/DEBRIEF.html, showing what was asked, what shipped, where the change landed and how it was built, with diagrams picked from the shape of the diff, and writes that one file and nothing else. A teach-back mode reverses it: the person explains the change in their own words and Claude checks that against the diff and artifacts, pushing on behaviour, decisions, test gaps and what didn't change; it writes nothing. Needs a task that went through the flow. Use when the user says "debrief", "/debrief", "what did we just do", or wants a visual walkthrough of a completed task; for teach-back, "/debrief teach-back", "let me explain it back", or "quiz me on this change".
 ---
 
 # debrief
@@ -9,6 +9,9 @@ The flow's closing epilogue, for the person who ran it rather than a reviewer (`
 reviewer): one self-contained HTML page that shows what happened. It is a hub over the artifacts in
 `.dev-flow/<task>/` — it links to them rather than copying them — and it acts on nothing it notices:
 a follow-up it surfaces is a note on the page, not a task it starts.
+
+**Teach-back** is the other half: the person explains the change back and you check it. Its best
+moment is the `/dev-flow` REVIEW gate, before the PR, or after an unattended run.
 
 ## Steps
 
@@ -28,6 +31,9 @@ a follow-up it surfaces is a note on the page, not a task it starts.
    merely mention it — then `gh pr view <n> --json commits`. `base` is the first commit's parent,
    and the last commit stands in for `HEAD` in every step below. Read by sha; never check the
    branch out. No PR and no branch → ask for the range.
+
+   **Teach-back asked for →** read `teach-back.md` in this skill's base directory and follow it in
+   place of steps 2–5. It runs over many turns: after a compaction, re-read it and rebuild its key.
 
 2. **Gather the evidence — read-only, and nothing from memory.** Everything the page says must trace
    to one of these:
@@ -116,5 +122,6 @@ a follow-up it surfaces is a note on the page, not a task it starts.
 ## Guards
 - **Grounded, and absent means absent.** Every claim traces to a commit, a diff stat or an artifact;
   a missing artifact is reported missing, never inferred.
-- **Read-only, and terminal.** It writes `.dev-flow/<task>/DEBRIEF.html` and nothing else — no
-  commits, no fixes, no `.git/` or `.gitignore` — and adds no step, gate or pause to `/dev-flow`.
+- **Read-only, and terminal.** It writes `.dev-flow/<task>/DEBRIEF.html` and nothing else, and
+  teach-back writes nothing at all — no commits, no fixes, no `.git/` or `.gitignore`. It adds no
+  step, gate or pause to `/dev-flow`.

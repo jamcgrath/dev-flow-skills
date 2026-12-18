@@ -23,7 +23,8 @@ blank line between items. In this order:
    default branch, a setup step the docs leave out) and aren't in its CLAUDE.md. Never a credential.
    Omit when none. Adding them is the human's call: don't edit CLAUDE.md.
 
-Close with one line: nothing is pushed; approve, or say what to change.
+Close with one line: nothing is pushed; approve, or say what to change, or run `/debrief teach-back`
+to explain the change back first.
 
 **Round n.** After a change asked for at the gate, present it again as `(round <n>)`: what changed
 since the last round (the commits, and the increment review's result, or that the change was small
