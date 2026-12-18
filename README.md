@@ -123,6 +123,7 @@ dev-flow-skills/
   .claude-plugin/marketplace.json   # makes the set installable as a plugin
   skills/<name>/SKILL.md            # one folder per skill — auto-discovered; a skill's
                                     # helper script sits beside it (pr-status/pr_status.py)
+  hooks/                            # the plugin's guard hook (see "Two guards are hooks")
   scripts/validate-skills.js        # structural lint — frontmatter, skill length + dead cross-references
   scripts/run-skill-evals.js        # behavioural evals for audit-tests and verify-build
   scripts/check-private-terms.js    # blocks private names in commits and PR text (see below)
@@ -249,6 +250,13 @@ guards.
   behaviour the build hasn't added yet), but `author-acceptance-tests` commits normally rather than
   bypassing hooks. If a hook rejects it specifically because of the by-design-red suite, the skill
   pauses and asks rather than silently retrying with `--no-verify`.
+- **Two guards are hooks, not prose.** The plugin's `hooks/guard.js` runs before each edit and
+  each push. On a dev-flow task's branch it blocks Edit/Write to the protected acceptance tests once
+  the build starts (`.dev-flow/<task>/BUILD_STARTED`), unless an approved amendment's `Paths:` names
+  the file, and it blocks `git push` and `gh pr create` until the REVIEW gate writes
+  `REVIEW_APPROVED`. Elsewhere, and on any error of its own, it lets the call through. It can't see
+  a shell command that writes a test (`sed -i`, `cp`), so verify-build's tamper check stays, and
+  skills installed without the plugin get no hooks.
 - **`pr` pushes and opens the PR.** When a remote exists it pushes to the branch's upstream remote
   (else the sole remote, else it asks), then opens the PR. It requests no reviewer — the flow's "bots comment → `/pr-fix`" step only has
   something to clear on a repo with continuous review configured; where none is, `/pr-fix` is for

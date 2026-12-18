@@ -24,5 +24,8 @@ jobs:
       - name: Test the private-terms guard
         run: node --test scripts/lib/private-terms-test.js
 
+      - name: Test the dev-flow guard hook
+        run: node --test hooks/guard-acceptance-test.js
+
       - name: Validate skills and cross-references
         run: node scripts/validate-skills.js
