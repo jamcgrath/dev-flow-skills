@@ -60,7 +60,8 @@ precisely because removing a gate isn't a setting — it changes the safety mode
        short: the verdict, where to read, the hand checks, the diff as a command)
        → change requested? commit → review the increment → /verify-build again → back to the gate
   → /pr                 (bots/CI after → /pr-fix)
-  → [debrief]           optional epilogue — an interactive HTML page of what the run did
+  → [debrief]           optional epilogue — an interactive HTML page of what the run did,
+                        or teach-back: you explain the change, Claude checks it (best at the gate)
 ```
 
 > 📊 For a rendered flowchart of the full sequence, see [docs/dev-flow.md](docs/dev-flow.md).
@@ -84,7 +85,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
 | `pr-fix` | work through open PR review comments (human + bot): accept or push back, make and `/code-review` the changes, push, reply to each thread; one round per run |
 | `pr-status` | *(standalone — not in the flow)* read-only table of every open PR involving you — yours and ones awaiting your review — with the next action on each; built for `/loop` |
 | `review-pr` | *(standalone — not in the flow)* review someone else's PR on two axes — bugs via `/code-review` at a size/risk-picked level, spec against the linked ticket — dropping findings outside the PR's scope or without a realistic trigger; posts each round with a rule-based verdict, approves only on request; under `/loop`, re-reviews each push until it recommends approval |
-| `debrief` | *(optional)* epilogue for you, not the reviewer — one interactive HTML page of what the run did, linking the artifacts |
+| `debrief` | *(optional)* epilogue for you, not the reviewer — one interactive HTML page of what the run did, linking the artifacts; or, with `teach-back`, you explain the change and Claude checks your account against the diff and artifacts, writing nothing |
 | `discuss` | *(standalone — not in the flow)* one-question-at-a-time interview that settles a decision and records why, in `DISCUSSION.md`; works with or without a codebase |
 
 `/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
