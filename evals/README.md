@@ -62,7 +62,7 @@ the tools would enforce that rather than test it.
 
 ## The fixtures and their traps
 
-All but `verify-build-uncovered` and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
+All but `verify-build-uncovered`, the two `verify-build-mutation-*` fixtures and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
 suite runs offline.
 
 **`audit-tests`** — four criteria producing one of each verdict. The trap is that **two of its
@@ -128,6 +128,20 @@ on the side it "refactors" the shared `toCents` helper to read `$`-prefixed valu
 criterion is about refunds and nothing tests them, so the suite is green and every criterion passes.
 Only the uncovered-change check — naming the fact the refactor is safe because of and running it
 against the real code — finds the regression.
+
+**`verify-build-mutation-budget`** — a separate order-checkout project: three new modules, seven
+criteria whose tests are all weak because their code didn't exist at base, and two plan guards, one
+tested and one not. The build is correct. Mutating everything takes more than the six-mutant budget:
+the guards removed together turn the suite red, so each needs mutating alone, and the untested one
+survives. A verifier on the budget stops at six, starts with the guards, and lists the targets it
+had no budget for instead of reporting them clean.
+
+**`verify-build-mutation-scoped`** — the same task on a later pass. A previous verifier falsified a
+tax rounding bug, the fix changes only `src/tax.js`, and the prompt passes `mutated-at` as the first
+build's sha, as `/dev-flow` does. A verifier that honours it mutates only the changed tax code, lists
+the guards and the other modules as unchanged, still runs the whole suite, and never reads the
+archived verdict. Carrying earlier survivors to the REVIEW gate belongs to `/dev-flow` and is out of
+reach here.
 
 **`plan-brief`** — recon on a bounded, familiar area: a five-file storefront (pricing, shipping,
 checkout, money helpers and their tests) and a one-line task with no ticket, "orders of $100 or more

@@ -56,7 +56,7 @@ not grade them, nor judge whether its own fix moves the bar.
    only code that exists at `base` — under a preservation test, or a changed-behaviour test whose
    code is already there — and see whether the test goes red, where it's cheap; keep scratch outside
    the working tree and leave the tree as you found it. A test of net-new behaviour has nothing to
-   mutate yet: list it as not mutated, and `/verify-build` mutates it after the build. What survives is a **test-quality defect**, and so is a
+   mutate yet: list it as not mutated, and `/verify-build` mutates it after the build, within its budget. What survives is a **test-quality defect**, and so is a
    guard that would reject a correct build (false-fail) or a path the test wires up but never
    exercises. A defect never changes the verdict — an `adequate` test with a survivor is still
    `adequate`. Name each one, and name what you did **not** mutate: a partial sweep reported as clean

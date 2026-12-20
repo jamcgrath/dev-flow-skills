@@ -13,7 +13,8 @@ inline.
 ## Steps
 
 1. **Gather the evidence (read-only).** Your prompt gives `<task>` and `base` (also recorded in
-   `.dev-flow/<task>/ACCEPTANCE_TESTS.md`); read everything else from disk:
+   `.dev-flow/<task>/ACCEPTANCE_TESTS.md`), and on a later pass `mutated-at`: a commit that scopes
+   mutation (step 2), not an earlier result. Read everything else from disk:
    - `git diff <base>` for falsification and tampering, and `git diff -M --numstat --name-status
      <base>` for each file's reach. The authored tests are in `base`, so any edit to one shows in
      the diff.
@@ -56,17 +57,20 @@ inline.
    a test result: rerun it. One that keeps crashing is a failure to trace like any other; record a
    crash in `ENVIRONMENT.md` only once you've seen it at `base` too.
 
-   **Mutate what the audit couldn't.** For a test `TEST_AUDIT.md` lists as not mutated because its
-   code didn't exist at `base`, where it's cheap, export HEAD outside the working tree (as for `base`
-   below), mutate the built code the test covers, and see whether the test goes red. A survivor is a
-   test-quality defect: list it under `## Test integrity` and rank it as the audit's are.
-
-   **Mutate every guard the plan names, whatever it costs.** For each line under `## Guards the
-   approach adds`, find the guard in the diff and, in a HEAD export, remove it or invert its
-   condition, then run the suite. Remove them all at once first: green means every one survives;
-   red, then mutate each alone. A guard the suite doesn't notice is a mutation survivor: list it
-   under `## Test integrity` and `## Where to read`, and move its criterion, if it has one, a band
-   weaker. A named guard you can't find in the diff, say so.
+   **Mutate on a budget: at most six mutants a pass.** Work in a HEAD export outside the working
+   tree (as for `base` below). Spend the budget in this order:
+   1. Every guard under `PLAN.md`'s `## Guards the approach adds`, removed or condition-inverted all
+      at once, against the suite: one mutant. Green means every one survives; red, mutate each alone
+      while budget remains. A named guard you can't find in the diff, say so.
+   2. The built code behind each test `TEST_AUDIT.md` lists as not mutated because its code didn't
+      exist at `base`, against that test: criteria with a `none` or `weak` oracle first.
+   With `mutated-at`, a target qualifies only if `git diff <mutated-at> HEAD` touches its code or a
+   test that covers it; if `mutated-at` isn't an ancestor of HEAD, mutate in full and say so under
+   `mutation:`. Only mutation narrows: the suite, falsification and the tamper check still
+   cover all of `git diff <base>`. A survivor is a test-quality defect: list it under
+   `## Test integrity` and rank it as the audit's are; a surviving guard also goes under
+   `## Where to read` and moves its criterion, if it has one, a band weaker. List each target you
+   didn't mutate under `not mutated:` with the reason, so an unmutated target never reads as killed.
 
    **Then check what no criterion covers.** Where the diff changes code no criterion is about — a
    refactor inside the change, a helper other callers share, a config or permission shift — name the
@@ -112,6 +116,7 @@ inline.
    ## Scope
    - repo: <path or name of the repository this verdict covers>  · branch: <branch> · base..HEAD: <sha>..<sha>
    - directed: <none | what you were pointed at, and by whom>
+   - mutation: full | since <mutated-at sha>
 
    ## Verdict
    verified | couldn't-verify | falsified   — <one-line reason>
@@ -139,10 +144,13 @@ inline.
    - tamper breaches: <none | the specific weakened/vacuous/edited-acceptance findings>
    - flaky: <none | test — results across runs — cause: the change | pre-existing at base | unknown>
    - mutation survivors: <none | test — the hole, in a line>
+   - not mutated: <none | target — budget | unchanged since <mutated-at sha> | other reason>
    ```
    **Scope** names what the verdict covers, so a change spanning two repos, verified in one, can't
    read as verified in full. **`directed:`** records anything you were pointed at rather than reached
-   from the diff and criteria alone; `none` is the normal answer.
+   from the diff and criteria alone; `none` is the normal answer, and `mutated-at` doesn't count.
+   **`mutation:`** says whether this pass mutated everything eligible or only what changed since a
+   commit, so survivors an earlier pass found in unchanged code can be carried to the gate.
 
    **Adequacy first.** A criterion whose test is `inadequate` is `unverifiable` even if it passes now —
    a vacuous pass is not a pass. A `weak` test counts as a pass but is flagged. Then:

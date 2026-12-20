@@ -250,6 +250,12 @@ guards.
   matters most for the criteria that don't stop the flow — a `weak`, red-by-absence test rides forward
   without a pause by design, so without a rank the thinnest oracle in the change arrives as the quietest
   line on the page.
+- **Mutation runs on a budget.** `verify-build` checks that the tests would notice a broken build by
+  mutating the new code and the guards the plan names, at most six mutants a pass. Guards go first,
+  then the code under the weakest tests, and whatever it had no budget for is listed, never reported
+  clean. A re-verify mutates only what changed since the last verdict; the REVIEW gate carries
+  earlier survivors in unchanged code forward. Where each mutant needs a full rebuild, mutation is
+  still most of a pass.
 - **Accessibility rides the UI layer.** There's no a11y *step* and no "is this a UI ticket?" flag.
   `author-acceptance-tests` treats a role + accessible name, keyboard
   operability, and a scan of the changed view as part of what the UI layer's contract already means —
