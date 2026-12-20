@@ -30,10 +30,11 @@ inline.
    - `.dev-flow/<task>/ENVIRONMENT.md`, if it exists: commands, ports, logins, a failure already at
      `base`. A recorded failure is a lead to re-check, never a reason to discount a red unchecked.
 
-   **Never read an earlier verdict.** Don't open `VERIFICATION.attempt-*.md`. If a `VERIFICATION.md`
-   is already in place, move it unread to the next free `VERIFICATION.attempt-<n>.md`, then write
-   yours. If your prompt carries an earlier verdict, finding or attempt number anyway, record it under
-   `directed:` (step 4).
+   **Never read an earlier verdict.** Don't open `VERIFICATION.attempt-*.md`, and read
+   `.dev-flow/<task>/` file by file, by name: a glob or loop over the folder prints those too. If a
+   `VERIFICATION.md` is already in place, move it unread to the next free
+   `VERIFICATION.attempt-<n>.md`, then write yours. If your prompt carries an earlier verdict,
+   finding or attempt number anyway, record it under `directed:` (step 4).
 
 2. **Falsify against the criteria, at each criterion's layer.** Run the acceptance tests and the
    **full** suite with the repo's real commands, from the Test Tooling inventory in
