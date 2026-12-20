@@ -228,6 +228,16 @@ guards.
   because nothing has been tampered with and everything goes green. So the build step also points the
   work at the criteria rather than the tests. Treat that half as prompt discipline, not an enforced
   check.
+- **The flow cleans up its own build.** After the build, the built-in `/simplify` runs on
+  `git diff <base>` and commits each cleanup, so code review and verification see the simplified
+  code. A plan that says "do what X does" otherwise gets built as an inline copy. It isn't a check
+  (it can leave dead code in place), which is why review and verification still run after it.
+- **A repeated failure offers a fresh start.** When the same criterion fails verification twice
+  for the same cause, or a review finding comes back after its fix, and the assumption behind both
+  attempts proves wrong, the flow offers **Start over**. It changes your repo: it commits any work in
+  progress to the old branch, renames that branch to `<branch>-attempt-<n>`, moves the old
+  artifacts aside, writes `RESTART.md`, and asks you to rerun `/dev-flow` in a fresh session. A
+  rebuild in the same session tends to reproduce the failed attempt.
 - **The review gate is ranked, not just assembled.** `verify-build` doesn't only return a verdict — it
   sorts the criteria **weakest oracle first, widest reach breaking the tie** (oracle strength comes from
   `audit-tests`' adequate/weak/inadequate grade, reach from the diff's per-file churn and, where the
