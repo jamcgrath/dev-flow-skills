@@ -19,7 +19,8 @@ inline.
      the diff.
    - The acceptance criteria: `.dev-flow/<task>/PLAN.md`'s numbered `## Acceptance criteria`, and
      its `## Guards the approach adds`.
-     Anything under its `## Accepted conflicts — not criteria` is an exemption, not a criterion; one
+     Anything under its `## Accepted conflicts — not criteria` or `## Non-goals — not criteria` is an
+     exemption, not a criterion, and a failure there falsifies nothing; one
      under `## Checked by hand` is the human's to check.
    - The protected test paths, any approved amendment, and any `## Accepted at audit` or
      `## Already met at base` from `ACCEPTANCE_TESTS.md`.

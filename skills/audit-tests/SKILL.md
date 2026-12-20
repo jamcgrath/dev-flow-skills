@@ -15,7 +15,8 @@ not grade them, nor judge whether its own fix moves the bar.
 ## Steps
 
 1. **Gather.** The acceptance criteria — `.dev-flow/<task>/PLAN.md`'s `## Acceptance criteria`
-   (anything under `## Accepted conflicts — not criteria` is an exemption, and one under
+   (anything under `## Accepted conflicts — not criteria` or `## Non-goals — not criteria` is an
+   exemption, and one under
    `## Checked by hand` has no test and gets no verdict); the test paths and `base`
    (`.dev-flow/<task>/ACCEPTANCE_TESTS.md`); and the Test Tooling inventory (`.dev-flow/<task>/PLAN_BRIEF.md`, or `BUG_CONTEXT.md` on the bug path),
    for **how each runner reports an assertion failure vs an error** — the whole audit turns on it.

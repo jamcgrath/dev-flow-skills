@@ -177,7 +177,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      Fix the class, not the line: fix other instances of the same defect in `git diff <base>` in that
      commit; instances outside the diff are out-of-scope.
    - **false-positive** — the review misread the code. One line on why, to the REVIEW gate.
-   - **out-of-scope** — real, but outside what this change touches or introduces, or with no
+   - **out-of-scope** — real, but outside what this change touches or introduces, on a failure mode
+     `PLAN.md` lists as a non-goal, or with no
      realistic trigger (name the input that breaks it, or it lands here). Not fixed; one line to the
      REVIEW gate.
    - **needs-decision** — the fix collides with something already agreed. ⏸ below.
