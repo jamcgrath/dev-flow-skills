@@ -64,9 +64,9 @@ inline.
       while budget remains. A named guard you can't find in the diff, say so.
    2. The built code behind each test `TEST_AUDIT.md` lists as not mutated because its code didn't
       exist at `base`, against that test: criteria with a `none` or `weak` oracle first.
-   With `mutated-at`, a target qualifies only if `git diff <mutated-at> HEAD` touches its code or a
-   test that covers it; if `mutated-at` isn't an ancestor of HEAD, mutate in full and say so under
-   `mutation:`. Only mutation narrows: the suite, falsification and the tamper check still
+   With `mutated-at`, a target qualifies only if `git diff <mutated-at> HEAD` touches its code; if
+   `mutated-at` isn't an ancestor of HEAD, mutate in full and say so under `mutation:`. Only
+   mutation narrows: the suite, falsification and the tamper check still
    cover all of `git diff <base>`. A survivor is a test-quality defect: list it under
    `## Test integrity` and rank it as the audit's are; a surviving guard also goes under
    `## Where to read` and moves its criterion, if it has one, a band weaker. List each target you
