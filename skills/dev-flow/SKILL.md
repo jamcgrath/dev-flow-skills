@@ -80,8 +80,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    never in CLAUDE.md — or accepts it as a check they'll make by hand.
 
    **Then say, for each existing function the approach copies or mirrors, whether to share it or
-   copy it, and why.** "Do what `finish` does" is where an inline copy starts; a contested call is a
-   fork.
+   copy it, and why.** "Do what the existing save does" is where an inline copy starts; a contested
+   call is a fork.
 
    **Then walk the ways this change can go wrong**, in a few lines: state that changes between a
    check and its use (a file edited or gone, a record changed elsewhere), something running at the
