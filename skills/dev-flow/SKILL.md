@@ -221,9 +221,11 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
 9. **Verify the settled diff.** Spawn `/verify-build` as a **fresh subagent with no build context**,
    at a **strong model regardless of diff size**. Its prompt carries `<task>` and `base` (from
-   `ACCEPTANCE_TESTS.md`) — it reads the criteria, tests and audit from disk — and nothing else, on
-   every pass: no earlier verdict, finding or attempt number, in any phrasing. Before
-   each pass after the first, move the existing `VERIFICATION.md` to `VERIFICATION.attempt-<n>.md`.
+   `ACCEPTANCE_TESTS.md`) — it reads the criteria, tests and audit from disk. Before each pass after
+   the first, move the existing `VERIFICATION.md` to `VERIFICATION.attempt-<n>.md`; then, if an
+   attempt exists, add `mutated-at: <sha>`, the HEAD in the `base..HEAD` Scope line of the
+   highest-numbered one, so the pass mutates only what changed since. Nothing else, on any pass: no
+   earlier verdict, finding or attempt number, in any phrasing.
    What a pass needed just to get running — a port, a login, a failure already present at `base`,
    or a fact the human gives you — belongs in `.dev-flow/<task>/ENVIRONMENT.md`; nothing that judges
    a criterion or reports a result at HEAD.
