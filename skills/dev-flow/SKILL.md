@@ -75,7 +75,12 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    check, or that needs access the agent lacks (a login): list each with the reason. For each, the
    human either provides what's missing — a test login goes in `.dev-flow/<task>/ENVIRONMENT.md`,
    never in CLAUDE.md — or accepts it as a check they'll make by hand.
- **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
+
+   **Then say, for each existing function the approach copies or mirrors, whether to share it or
+   copy it, and why.** "Do what `finish` does" is where an inline copy starts; a contested call is a
+   fork.
+
+   **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
    **acceptance criteria, numbered** — the ticket's as corrected by verify-ticket and by the forks
    decided here, or the plan's own without a ticket — then the detail. Add a **diagram** only when
    the approach branches, loops, fans out across files, or has steps that depend on each other out
@@ -117,7 +122,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    components, renderers, hooks, utilities, conventions — and say in a line why for each new
    abstraction. A reuse call that contradicts the approved plan is a scope breach to raise.
  Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
-   drive-by refactors, extra flags or redundant deriveds. **Stay in scope**: the plan is the
+   drive-by refactors, extra flags or redundant deriveds. Extracting a helper from code the change
+   copies or calls is in scope, not a drive-by. **Stay in scope**: the plan is the
    contract. Satisfy `ACCEPTANCE_TESTS.md`'s tests and contracts, and **never edit** a protected
    test outside an amendment a human approved at step 8 or 9 (any other edit is a tamper breach). An
    existing, unprotected test that the approved plan's behaviour change makes wrong may be updated
