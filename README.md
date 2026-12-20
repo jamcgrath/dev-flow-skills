@@ -49,6 +49,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                   unfixed quality defects ride forward): proceed anyway / strengthen /
                                   already met / rewrite or retire
   → build + /commit each change
+  → /simplify (built-in) on git diff <base> → /commit each cleanup
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left
        → ⏸ needs-decision checkpoint: a fix that contradicts the agreed bar —
                                        take it + amend the test / keep the agreed behaviour / narrow it
@@ -88,7 +89,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
 | `debrief` | *(optional)* epilogue for you, not the reviewer — one interactive HTML page of what the run did, linking the artifacts; or, with `teach-back`, you explain the change and Claude checks your account against the diff and artifacts, writing nothing |
 | `discuss` | *(standalone — not in the flow)* one-question-at-a-time interview that settles a decision and records why, in `DISCUSSION.md`; works with or without a codebase |
 
-`/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
+`/simplify`, `/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
 (the security review runs only when the diff touches a security surface).
 
 **You don't have to run the whole flow.** The recon skills — `verify-ticket`, `plan-brief`,

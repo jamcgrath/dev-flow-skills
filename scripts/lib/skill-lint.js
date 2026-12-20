@@ -31,7 +31,7 @@ const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // decision — which is the point.
 const EXTERNAL_COMMANDS = new Set([
   'clear', 'code-review', 'compact', 'config', 'help', 'init', 'loop',
-  'plan', 'plugin', 'reload-plugins', 'schedule', 'security-review', 'verify',
+  'plan', 'plugin', 'reload-plugins', 'schedule', 'security-review', 'simplify', 'verify',
 ]);
 
 // The reference conventions this repo actually uses, established by scanning

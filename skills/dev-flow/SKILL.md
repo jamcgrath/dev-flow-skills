@@ -19,7 +19,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
   → plan → ⏸ PLAN gate
   → branch off default (if needed) · persist PLAN.md
   → author-acceptance-tests → commit (= base) → audit-tests · ⏸ audit gap
-  → build + commit each change
+  → build + commit each change → simplify + commit
   → code-review → triage → fix + commit → re-review if substantial · ⏸ needs-decision
      · + security-review once the loop settles, when the diff touches a security surface
   → verify-build (fresh subagent) · ⏸ verify-build failure
@@ -138,6 +138,14 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    If a test looks wrong or a criterion is infeasible, **stop and say so**; changing a test is the
    human's call, made as an amendment.
 
+   **Then simplify, once.** After the last build commit, run built-in `/simplify` with `git diff
+   <base>` as its target, passed explicitly: its default range includes the acceptance-test commit.
+   It leaves its fixes uncommitted. Undo any edit to a protected test and any change that turns a
+   check red, run lint, typecheck and the acceptance tests, then `/commit` the rest one logical change
+   at a time. An extraction that reverses a reuse call the approved plan made is a scope breach: drop
+   it and name it at the REVIEW gate. It's a cleanup, not a check, so step 8 reviews and step 9
+   verifies what it leaves.
+
 8. **Review the change — triage, fix, re-review.** Review runs before verification so the verdict
    describes what ships.
 
@@ -217,7 +225,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 ## Guards
 - **Three subagents, no more.** `Explore` for recon that would flood the context, `/audit-tests`,
   `/verify-build` — each buys a context the build can't see. No subagent to re-check your own work,
-  and no reviewer beyond `/code-review` and step 8's conditional `/security-review`.
+  and no reviewer beyond `/code-review`, step 8's conditional `/security-review` and step 7's
+  `/simplify` pass. The sub-tasks those built-ins fan out are theirs to spawn.
 - **Opt-in.** The flow runs only when `/dev-flow` is invoked or its steps are run by hand; otherwise
   stay conversational.
 - **Scope.** Anything extra you notice → a follow-up at the end.

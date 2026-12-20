@@ -29,7 +29,9 @@ flowchart TD
     AESC -->|"strengthen / rewrite"| AT
     AESC -->|"proceed anyway"| BUILD
 
-    BUILD["Build + commit each change"]:::always --> CR
+    BUILD["Build + commit each change"]:::always --> SIMP
+
+    SIMP["Simplify the diff since base<br/>commit each cleanup"]:::always --> CR
 
     CR["Code review the diff<br/>round 1: whole diff · round 2+: the increment"]:::always --> TRI
 
