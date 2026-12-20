@@ -53,6 +53,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    - Feature (self-defined, or after verify-ticket) → `/plan-brief` → `PLAN_BRIEF.md`.
    - Bug → `/investigate-bug` → `BUG_CONTEXT.md`.
 
+   **A restart.** If `.dev-flow/<task>/RESTART.md` exists, an earlier run stopped on a wrong
+   premise: read it with the task, take its corrected reading as given, and never open `attempt-*/`.
+
 4. **Plan the approach, then get it approved. ⏸** Enter `/plan` mode referencing the context file
    and design the approach **strictly within the task's scope**.
 
@@ -186,7 +189,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
    **Stop when nothing actionable is left.** A consequence of this round's own fixes gets fixed; a
    pre-existing finding only when this change makes it reachable. A round that keeps surfacing
-   consequences of its own fixes is thrash — name what's left and take it to the gate.
+   consequences of its own fixes is thrash — name what's left and take it to the gate. **A finding
+   that returns after its fix**, the same defect in whatever form, isn't fixed a third time: take it
+   to the checkpoint below.
 
    **⏸ Checkpoint — a fix that contradicts the bar.** The review is right about the code *and* its
    fix collides with something agreed — usually a protected acceptance test, sometimes a conflict
@@ -198,6 +203,11 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    > - **Keep the agreed behaviour** — drop the fix; it rides to the REVIEW gate as a deliberate
    >   decline, with the conflict named.
    > - **Narrow it** — a smaller fix that clears the finding without touching what was agreed.
+
+   **A returning finding** comes here too. First write down the assumption both fixes shared and
+   where it came from: the code, the plan, or something from before the flow. Then ask: **Rethink
+   the fix** (a different approach, reviewed as an increment), **Start over** when the premise is
+   wrong (`checkpoints.md`, *Start over*), or **Take it to the gate** as an open finding.
 
    **Then built-in `/security-review`, once the loop has settled**, when the change touches a
    security surface: anything that decides who can do what (auth, permissions, secrets, a new

@@ -51,11 +51,14 @@ flowchart TD
     VCHK -->|yes| RG
     VCHK -->|"falsified / couldn't-verify"| VESC
 
-    VESC["⏸ ask — HUMAN<br/>retry build / amend the test / proceed with gap noted / abandon"]:::human
+    VESC["⏸ ask — HUMAN<br/>retry build / amend the test / proceed with gap noted / abandon / start over"]:::human
     VESC -->|retry| BUILD
     VESC -->|"amend the test<br/>(base held still)"| VB
     VESC -->|"proceed with gap noted"| RG
     VESC -->|abandon| STOP
+    VESC -->|"start over<br/>(repeated failure, wrong premise)"| RESTART
+
+    RESTART(["write RESTART.md · archive the attempt<br/>rerun /dev-flow in a fresh session"]):::human
 
     STOP(["stop · report why<br/>no PR"]):::human
 

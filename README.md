@@ -53,11 +53,14 @@ precisely because removing a gate isn't a setting — it changes the safety mode
   → /simplify (built-in) on git diff <base> → /commit each cleanup
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left
        → ⏸ needs-decision checkpoint: a fix that contradicts the agreed bar —
-                                       take it + amend the test / keep the agreed behaviour / narrow it
+                                       take it + amend the test / keep the agreed behaviour / narrow it;
+                                       a finding back after its fix — rethink / start over / to the gate
   → [/security-review]  (built-in)  once the loop settles, when the diff touches a security surface
   → /verify-build on the SETTLED diff (fresh subagent, strong model, tries to falsify the change)
        → ⏸ verify-build-failure checkpoint: retry build / amend the test (base held still) /
-                                             proceed with gap noted / abandon
+                                             proceed with gap noted / abandon / start over
+                                             (a repeated failure on a wrong premise: stop, write
+                                             RESTART.md, rerun in a fresh session)
   → ⏸ REVIEW gate — human sanity-check before the PR  (ALWAYS human, never auto-approved;
        short: the verdict, where to read, the hand checks, the diff as a command)
        → change requested? commit → review the increment → /verify-build again → back to the gate

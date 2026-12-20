@@ -51,6 +51,7 @@ test, with the audit's demonstration that no conforming build passes it:
 >   new `/verify-build`.
 > - **Proceed to the gate with the gap noted** — carry the verdict to the REVIEW gate as it stands.
 > - **Abandon** — stop and report why. No PR.
+> - **Start over** — only when a failure repeats on a wrong premise; see *Start over* below.
 
 No retry budget — each retry is the human's choice. Order the options to fit the verdict:
 - **Unsatisfiable test** → lead with *Amend*, and put the test and the proof that no conforming
@@ -58,8 +59,27 @@ No retry budget — each retry is the human's choice. Order the options to fit t
 - **Any other `couldn't-verify` where the build is not implicated** — a criterion the verifier
   couldn't reach → lead with *Proceed*, naming the criterion and what would check it.
 - **Two `falsified` passes in a row** → before offering another retry, read the archived
-  verdicts, write down the one assumption both builds shared, and make an observation that would
-  come out differently if it were false. Put both in the question.
+  verdicts, write down the one assumption both builds shared and where it came from (the code, the
+  plan, or something from before the flow), and make an observation that would come out
+  differently if it were false. Put both in the question. When the second failure repeats the first
+  (the same criterion, the same cause) and the observation shows the assumption wrong, add
+  **Start over** and lead with it.
 
 A retry that only fixes the named criteria needs no second review; for one that reworks materially
 more, say so and re-review the increment before the gate (step 8's round 2+).
+
+## Start over (steps 8 and 9)
+
+Offered only when a failure repeats (the same criterion fails a second verification, or a review
+finding returns after its fix) and the assumption behind both attempts is wrong. A rebuild on that
+premise fails the same way, and one in this session still carries the failed attempt, so the flow
+stops instead:
+
+1. Write `.dev-flow/<task>/RESTART.md`: the wrong premise; where it came from — the code, the plan,
+   or before the flow (the task as given, an analysis earlier in the conversation, a brief); what
+   showed it wrong; and the corrected reading.
+2. Move the task's other artifacts into `.dev-flow/<task>/attempt-<n>/`. Rename the branch to
+   `<branch>-attempt-<n>` and switch to the default branch, so the new run can take the name.
+   Nothing is deleted.
+3. Stop, with no PR. Tell the human to start a fresh session and run `/dev-flow` on the corrected
+   task. That run reads `RESTART.md` at step 3 and plans from scratch.
