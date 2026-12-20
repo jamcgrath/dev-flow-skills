@@ -78,8 +78,9 @@ stops instead:
 1. Write `.dev-flow/<task>/RESTART.md`: the wrong premise; where it came from — the code, the plan,
    or before the flow (the task as given, an analysis earlier in the conversation, a brief); what
    showed it wrong; and the corrected reading.
-2. Move the task's other artifacts into `.dev-flow/<task>/attempt-<n>/`. Rename the branch to
-   `<branch>-attempt-<n>` and switch to the default branch, so the new run can take the name.
-   Nothing is deleted.
+2. Commit any uncommitted work to the branch as it stands, so nothing is lost. Move the task's
+   other artifacts into `.dev-flow/<task>/attempt-<n>/`. Rename the branch to `<branch>-attempt-<n>`
+   and switch to the default branch, so the new run can take the name. Nothing is deleted.
 3. Stop, with no PR. Tell the human to start a fresh session and run `/dev-flow` on the corrected
-   task. That run reads `RESTART.md` at step 3 and plans from scratch.
+   task, giving `<task>` and the path to `RESTART.md` to pass in, since a run without a ticket key
+   picks its own slug. That run reads `RESTART.md` at step 3 and plans from scratch.
