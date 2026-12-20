@@ -80,6 +80,13 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    copy it, and why.** "Do what `finish` does" is where an inline copy starts; a contested call is a
    fork.
 
+   **Then walk the ways this change can go wrong**, in a few lines: state that changes between a
+   check and its use (a file edited or gone, a record changed elsewhere), something running at the
+   same time (a reload, a second request, a re-entrant call), work still in flight, a resource at its
+   limit, and boundary sizes (empty, one, the maximum). Each that applies becomes a numbered
+   criterion or a stated non-goal; say nothing of one that doesn't. A failure mode named only in the
+   approach gets no test.
+
    **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
    **acceptance criteria, numbered** — the ticket's as corrected by verify-ticket and by the forks
    decided here, or the plan's own without a ticket — then the detail. Add a **diagram** only when
@@ -101,6 +108,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
      Record any conflict settled at the gate **under its own `## Accepted conflicts — not criteria`
      heading**, never in the prose, where it would get a test.
+     Record each failure mode ruled out at the gate under `## Non-goals — not criteria`.
      Record each criterion the human accepted as a hand check under `## Checked by hand`, with what
      to check, and anything they provided in `ENVIRONMENT.md`.
 

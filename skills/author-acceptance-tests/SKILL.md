@@ -14,7 +14,8 @@ manifest; you don't implement the feature.
 
 1. **Read the criteria and the repo's test tooling, then classify each criterion by layer.**
    The criteria are `.dev-flow/<task>/PLAN.md`'s numbered `## Acceptance criteria`; anything under
-   its `## Accepted conflicts — not criteria` is an exemption, not a criterion.
+   its `## Accepted conflicts — not criteria` or `## Non-goals — not criteria` is an exemption, not a
+   criterion.
    Read `PLAN.md`'s build steps too: they can name surfaces its test list misses. The Test Tooling
    inventory is in `PLAN_BRIEF.md`, or `BUG_CONTEXT.md` on the bug path; there, also read its
    `## Red command`, which already fails on this bug at its layer — build the bug's test from it.

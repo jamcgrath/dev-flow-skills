@@ -38,8 +38,9 @@ precisely because removing a gate isn't a setting — it changes the safety mode
   → [verify-ticket]   feature path, only if there's an external ticket / issue / brief to reconcile
   → plan-brief (feature)  |  investigate-bug (bug)
   → plan the approach
-       → ⏸ PLAN gate: forks + conflicts + what nothing in the flow can check (provide it, or
-                       accept it as a hand check), plan, WAIT FOR APPROVAL
+       → ⏸ PLAN gate: forks + conflicts + ways it can go wrong (each a criterion or a non-goal) +
+                       what nothing in the flow can check (provide it, or accept it as a
+                       hand check), plan, WAIT FOR APPROVAL
   → branch off default (if needed)
   → /author-acceptance-tests (commits the tests = base) → /audit-tests
        → the audit's `auto` fixes (no criterion or expected value changes): applied, re-audited,
