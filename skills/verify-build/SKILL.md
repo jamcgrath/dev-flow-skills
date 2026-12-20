@@ -17,7 +17,8 @@ inline.
    - `git diff <base>` for falsification and tampering, and `git diff -M --numstat --name-status
      <base>` for each file's reach. The authored tests are in `base`, so any edit to one shows in
      the diff.
-   - The acceptance criteria: `.dev-flow/<task>/PLAN.md`'s numbered `## Acceptance criteria`.
+   - The acceptance criteria: `.dev-flow/<task>/PLAN.md`'s numbered `## Acceptance criteria`, and
+     its `## Guards the approach adds`.
      Anything under its `## Accepted conflicts — not criteria` is an exemption, not a criterion; one
      under `## Checked by hand` is the human's to check.
    - The protected test paths, any approved amendment, and any `## Accepted at audit` or
@@ -57,6 +58,13 @@ inline.
    code didn't exist at `base`, where it's cheap, export HEAD outside the working tree (as for `base`
    below), mutate the built code the test covers, and see whether the test goes red. A survivor is a
    test-quality defect: list it under `## Test integrity` and rank it as the audit's are.
+
+   **Mutate every guard the plan names, whatever it costs.** For each line under `## Guards the
+   approach adds`, find the guard in the diff and, in a HEAD export, remove it or invert its
+   condition, then run the suite. Remove them all at once first: green means every one survives;
+   red, then mutate each alone. A guard the suite doesn't notice is a mutation survivor: list it
+   under `## Test integrity` and `## Where to read`, and move its criterion, if it has one, a band
+   weaker. A named guard you can't find in the diff, say so.
 
    **Then check what no criterion covers.** Where the diff changes code no criterion is about — a
    refactor inside the change, a helper other callers share, a config or permission shift — name the
@@ -185,6 +193,7 @@ inline.
      the same request, another writer of the same field, a consumer of a changed export whose result
      now differs. One the change should have covered and didn't leads the list.
    - **The code under a `none` or `weak` oracle**, with the hole in a clause.
+   - **A plan-named guard that survived its mutation**, with what stayed green without it.
    - **Uncovered changes proven only by assertion, citation or reasoning.**
    Searched and found no other path → say so in one line, naming what you searched; never pad the
    list. Like the rank, it's presentation: an entry doesn't move the verdict, and a fact that shows a

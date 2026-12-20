@@ -85,7 +85,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    same time (a reload, a second request, a re-entrant call), work still in flight, a resource at its
    limit, and boundary sizes (empty, one, the maximum). Each that applies becomes a numbered
    criterion or a stated non-goal; say nothing of one that doesn't. A failure mode named only in the
-   approach gets no test.
+   approach gets no test. Then list the guards the approach adds — each refusal, re-check or
+   bail-out that stops one — so `/verify-build` can remove each and see whether a test notices.
 
    **Present the plan summary-first:** a short TL;DR (what changes, why, blast radius), then the
    **acceptance criteria, numbered** — the ticket's as corrected by verify-ticket and by the forks
@@ -108,7 +109,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 
      Record any conflict settled at the gate **under its own `## Accepted conflicts — not criteria`
      heading**, never in the prose, where it would get a test.
-     Record each failure mode ruled out at the gate under `## Non-goals — not criteria`.
+     Record each failure mode ruled out at the gate under `## Non-goals — not criteria`, and the
+     approach's guards under `## Guards the approach adds`, one line each naming what it stops.
      Record each criterion the human accepted as a hand check under `## Checked by hand`, with what
      to check, and anything they provided in `ENVIRONMENT.md`.
 
