@@ -13,7 +13,8 @@ blank line between items. In this order:
 4. **Where to read** — `VERIFICATION.md`'s `## Where to read`, carried across as written.
 5. **Check by hand** — `PLAN.md`'s `## Checked by hand` and any criterion nobody could verify, each
    with what would settle it. Omit when none.
-6. **Findings** — step 8's: the fixed ones counted with their commits and `/security-review`'s result
+6. **Findings** — step 7's `/simplify` commits counted in a line, naming any extraction dropped as a
+   scope breach; then step 8's: the fixed ones counted with their commits and `/security-review`'s result
    (or **not run**), in a line; then each false-positive, out-of-scope or declined one in a line of
    its own, with its reason. Then each test fix applied at audit, from `ACCEPTANCE_TESTS.md`'s
    `## Fixed at audit`, a line each.

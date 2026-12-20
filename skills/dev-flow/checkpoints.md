@@ -1,0 +1,86 @@
+# Checkpoints
+
+Read by `/dev-flow` when one of these checkpoints fires. The trigger stays in `SKILL.md`; this
+file holds what to do once it has.
+
+## Audit gap (step 6)
+
+The audit tags each fix it proposes `auto` (it changes no criterion or expected value) or `ask`.
+Where the table says ask, use AskUserQuestion, naming the flagged criteria — for an unsatisfiable
+test, with the audit's demonstration that no conforming build passes it:
+
+| Finding | Pause? | Options |
+|---|---|---|
+| `inadequate` or an assertion hole, fix tagged `auto` | no | apply it — one round, below |
+| `inadequate` — passes vacuously at `base`, fix tagged `ask` | ask | **Strengthen the tests first** · **Already met** · **Proceed anyway** |
+| `unsatisfiable` — no conforming build can pass it | ask | **Rewrite or retire them first** · **Proceed anyway** |
+| `weak` — red only by absence | no | announce and proceed |
+| an assertion hole, fix tagged `ask` | no | announce and proceed |
+| `not run — reaches live data` | no | announce and proceed |
+
+- **Auto fixes — one round.** Ask first about whatever the table says to ask, then hand the `auto`
+  fixes and whatever the human sent back to `/author-acceptance-tests` in one pass, naming each fix
+  in a line as it lands; it re-records `base` as for a strengthen, below. Before re-auditing,
+  record each applied fix under `## Fixed at audit` in `ACCEPTANCE_TESTS.md` (the test, the fix in
+  a line, the strengthen commit). Re-audit as a new
+  fresh subagent; after that, nothing is applied automatically: a test still `inadequate` or
+  `unsatisfiable` is asked about with the options above, and a hole still open is announced.
+
+- **Strengthen / rewrite / retire:** hand the flagged tests back to `/author-acceptance-tests`.
+  It re-commits them and **re-records the new sha as `base`**; then re-run `/audit-tests` as a
+  new fresh subagent. Never strengthen an unsatisfiable test: rewrite it into a form a conforming
+  build can meet, or retire it and carry the criterion unverified.
+- **Already met:** the test passes because the behaviour already exists at `base`. Record the
+  criterion under `## Already met at base` in `ACCEPTANCE_TESTS.md`.
+- **Proceed anyway:** record the criteria under `## Accepted at audit` in `ACCEPTANCE_TESTS.md`.
+- Both kinds at once → one question, and one re-author pass for whatever is handed back.
+- **No pause:** announce in one line and **name** the criteria rather than counting them
+  ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
+  for the rest.
+
+## Verify-build failure (step 9)
+
+`falsified` or `couldn't-verify` → ask via AskUserQuestion:
+> "verify-build could not confirm the change: `<one-line reason>`. How do you want to proceed?"
+> - **Retry the build** — hand the named criteria back to the builder as a fix task (same `base`),
+>   then spawn a new `/verify-build`.
+> - **Amend the test** — *only* when the defect is in the test: a bad regex, an assertion pinned to
+>   a value this task legitimately changes, a prior task's protected test this change contradicts.
+>   Commit the test change on its own and record the amendment as at step 8, `base` unchanged, with
+>   `Changes ONLY:` precise enough that `/verify-build` can fail the diff against it. Then spawn a
+>   new `/verify-build`.
+> - **Proceed to the gate with the gap noted** — carry the verdict to the REVIEW gate as it stands.
+> - **Abandon** — stop and report why. No PR.
+> - **Start over** — only when a failure repeats on a wrong premise; see *Start over* below.
+
+No retry budget — each retry is the human's choice. Order the options to fit the verdict:
+- **Unsatisfiable test** → lead with *Amend*, and put the test and the proof that no conforming
+  build passes it in the question.
+- **Any other `couldn't-verify` where the build is not implicated** — a criterion the verifier
+  couldn't reach → lead with *Proceed*, naming the criterion and what would check it.
+- **Two `falsified` passes in a row** → before offering another retry, read the archived
+  verdicts, write down the one assumption both builds shared and where it came from (the code, the
+  plan, or something from before the flow), and make an observation that would come out
+  differently if it were false. Put both in the question. When the second failure repeats the first
+  (the same criterion, the same cause) and the observation shows the assumption wrong, add
+  **Start over** and lead with it.
+
+A retry that only fixes the named criteria needs no second review; for one that reworks materially
+more, say so and re-review the increment before the gate (step 8's round 2+).
+
+## Start over (steps 8 and 9)
+
+Offered only when a failure repeats (the same criterion fails a second verification, or a review
+finding returns after its fix) and the assumption behind both attempts is wrong. A rebuild on that
+premise fails the same way, and one in this session still carries the failed attempt, so the flow
+stops instead:
+
+1. Write `.dev-flow/<task>/RESTART.md`: the wrong premise; where it came from — the code, the plan,
+   or before the flow (the task as given, an analysis earlier in the conversation, a brief); what
+   showed it wrong; and the corrected reading.
+2. Commit any uncommitted work to the branch as it stands, so nothing is lost. Move the task's
+   other artifacts into `.dev-flow/<task>/attempt-<n>/`. Rename the branch to `<branch>-attempt-<n>`
+   and switch to the default branch, so the new run can take the name. Nothing is deleted.
+3. Stop, with no PR. Tell the human to start a fresh session and run `/dev-flow` on the corrected
+   task, giving `<task>` and the path to `RESTART.md` to pass in, since a run without a ticket key
+   picks its own slug. That run reads `RESTART.md` at step 3 and plans from scratch.

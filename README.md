@@ -38,8 +38,9 @@ precisely because removing a gate isn't a setting — it changes the safety mode
   → [verify-ticket]   feature path, only if there's an external ticket / issue / brief to reconcile
   → plan-brief (feature)  |  investigate-bug (bug)
   → plan the approach
-       → ⏸ PLAN gate: forks + conflicts + what nothing in the flow can check (provide it, or
-                       accept it as a hand check), plan, WAIT FOR APPROVAL
+       → ⏸ PLAN gate: forks + conflicts + ways it can go wrong (each a criterion or a non-goal) +
+                       what nothing in the flow can check (provide it, or accept it as a
+                       hand check), plan, WAIT FOR APPROVAL
   → branch off default (if needed)
   → /author-acceptance-tests (commits the tests = base) → /audit-tests
        → the audit's `auto` fixes (no criterion or expected value changes): applied, re-audited,
@@ -49,13 +50,17 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                   unfixed quality defects ride forward): proceed anyway / strengthen /
                                   already met / rewrite or retire
   → build + /commit each change
+  → /simplify (built-in) on git diff <base> → /commit each cleanup
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left
        → ⏸ needs-decision checkpoint: a fix that contradicts the agreed bar —
-                                       take it + amend the test / keep the agreed behaviour / narrow it
+                                       take it + amend the test / keep the agreed behaviour / narrow it;
+                                       a finding back after its fix — rethink / start over / to the gate
   → [/security-review]  (built-in)  once the loop settles, when the diff touches a security surface
   → /verify-build on the SETTLED diff (fresh subagent, strong model, tries to falsify the change)
        → ⏸ verify-build-failure checkpoint: retry build / amend the test (base held still) /
-                                             proceed with gap noted / abandon
+                                             proceed with gap noted / abandon / start over
+                                             (a repeated failure on a wrong premise: stop, write
+                                             RESTART.md, rerun in a fresh session)
   → ⏸ REVIEW gate — human sanity-check before the PR  (ALWAYS human, never auto-approved;
        short: the verdict, where to read, the hand checks, the diff as a command)
        → change requested? commit → review the increment → /verify-build again → back to the gate
@@ -88,7 +93,7 @@ precisely because removing a gate isn't a setting — it changes the safety mode
 | `debrief` | *(optional)* epilogue for you, not the reviewer — one interactive HTML page of what the run did, linking the artifacts; or, with `teach-back`, you explain the change and Claude checks your account against the diff and artifacts, writing nothing |
 | `discuss` | *(standalone — not in the flow)* one-question-at-a-time interview that settles a decision and records why, in `DISCUSSION.md`; works with or without a codebase |
 
-`/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
+`/simplify`, `/code-review` and `/security-review` are Claude Code built-ins used by the flow but aren't bundled here
 (the security review runs only when the diff touches a security surface).
 
 **You don't have to run the whole flow.** The recon skills — `verify-ticket`, `plan-brief`,
@@ -223,6 +228,16 @@ guards.
   because nothing has been tampered with and everything goes green. So the build step also points the
   work at the criteria rather than the tests. Treat that half as prompt discipline, not an enforced
   check.
+- **The flow cleans up its own build.** After the build, the built-in `/simplify` runs on
+  `git diff <base>` and commits each cleanup, so code review and verification see the simplified
+  code. A plan that says "do what X does" otherwise gets built as an inline copy. It isn't a check
+  (it can leave dead code in place), which is why review and verification still run after it.
+- **A repeated failure offers a fresh start.** When the same criterion fails verification twice
+  for the same cause, or a review finding comes back after its fix, and the assumption behind both
+  attempts proves wrong, the flow offers **Start over**. It changes your repo: it commits any work in
+  progress to the old branch, renames that branch to `<branch>-attempt-<n>`, moves the old
+  artifacts aside, writes `RESTART.md`, and asks you to rerun `/dev-flow` in a fresh session. A
+  rebuild in the same session tends to reproduce the failed attempt.
 - **The review gate is ranked, not just assembled.** `verify-build` doesn't only return a verdict — it
   sorts the criteria **weakest oracle first, widest reach breaking the tie** (oracle strength comes from
   `audit-tests`' adequate/weak/inadequate grade, reach from the diff's per-file churn and, where the

@@ -94,7 +94,7 @@ test('a backticked reference to a live skill is clean', () => {
 });
 
 test('a Claude Code built-in is not treated as a dead reference', () => {
-  assert.deepEqual(lintReferences('x.md', 'Run `/code-review` and `/security-review`.', KNOWN, always), []);
+  assert.deepEqual(lintReferences('x.md', 'Run `/simplify`, `/code-review` and `/security-review`.', KNOWN, always), []);
 });
 
 test('each dead reference is reported once, not once per mention', () => {
