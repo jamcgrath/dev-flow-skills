@@ -134,7 +134,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
 7. **Build — survey, then commit as you go.** Reuse what exists before adding anything — props,
    components, renderers, hooks, utilities, conventions — and say in a line why for each new
    abstraction. A reuse call that contradicts the approved plan is a scope breach to raise.
- Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
+
+   Build in **logical increments**, **minimally** — the smallest change that satisfies each item, no
    drive-by refactors, extra flags or redundant deriveds. Extracting a helper from code the change
    copies or calls is in scope, not a drive-by. **Stay in scope**: the plan is the
    contract. Satisfy `ACCEPTANCE_TESTS.md`'s tests and contracts, and **never edit** a protected
@@ -182,7 +183,8 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
      realistic trigger (name the input that breaks it, or it lands here). Not fixed; one line to the
      REVIEW gate.
    - **needs-decision** — the fix collides with something already agreed. ⏸ below.
- **Round 2+ — the increment, when it's substantial:** `<last-reviewed sha>..HEAD`. Re-review when
+
+   **Round 2+ — the increment, when it's substantial:** `<last-reviewed sha>..HEAD`. Re-review when
    the fixes are a batch (several findings at once, or a set from another reviewer) or one reaches
    files or behaviour beyond what its finding named. A small fix confined to its finding goes
    straight on to verification. A review that returns nothing after a single tool call didn't run:
