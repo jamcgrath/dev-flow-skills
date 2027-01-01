@@ -20,14 +20,14 @@ flowchart TD
     AT["author-acceptance-tests<br/>write + commit tests (= base)"]:::testint --> AUD
     AUD["audit-tests · FRESH subagent<br/>red-before-green adequacy"]:::testint --> AGCHK
 
-    AGCHK{"a test that cannot do its job?<br/><i>inadequate</i> (always green) or<br/><i>unsatisfiable</i> (never green)"}:::testint
+    AGCHK{"a test that cannot do its job?<br/><i>inadequate</i> (always green) or<br/><i>unsatisfiable</i> (never green)<br/>or a <i>conflicted</i> criterion (the plan can't meet it)"}:::testint
     AGCHK -->|"auto fixes, first round only<br/>(no criterion or expected value changes)"| AT
-    AGCHK -->|"inadequate needing a human / unsatisfiable,<br/>or either still there after the round"| AESC
+    AGCHK -->|"inadequate needing a human / unsatisfiable /<br/>conflicted, or any still there after the round"| AESC
     AGCHK -->|"clean, or weak / unfixed quality<br/>defects only (both ride forward)"| BUILD
 
-    AESC["⏸ ask — HUMAN<br/>proceed anyway / strengthen / already met (inadequate)<br/>rewrite or retire (unsatisfiable)"]:::human
-    AESC -->|"strengthen / rewrite"| AT
-    AESC -->|"proceed anyway"| BUILD
+    AESC["⏸ ask — HUMAN<br/>proceed anyway / strengthen / already met (inadequate)<br/>rewrite or retire (unsatisfiable)<br/>change the approach / reword / accept the gap (conflicted)"]:::human
+    AESC -->|"strengthen / rewrite / reword"| AT
+    AESC -->|"proceed anyway / change the approach / accept the gap"| BUILD
 
     BUILD["Build + commit each change"]:::always --> SIMP
 
@@ -51,7 +51,7 @@ flowchart TD
     VCHK -->|yes| RG
     VCHK -->|"falsified / couldn't-verify"| VESC
 
-    VESC["⏸ ask — HUMAN<br/>retry build / amend the test / proceed with gap noted / abandon / start over"]:::human
+    VESC["⏸ ask — HUMAN<br/>retry build, or rethink the fix on a repeat / amend the test / proceed with gap noted / abandon / start over"]:::human
     VESC -->|retry| BUILD
     VESC -->|"amend the test<br/>(base held still)"| VB
     VESC -->|"proceed with gap noted"| RG
@@ -86,7 +86,8 @@ flowchart TD
 - **The three conditional escalations (audit gap, a review fix that contradicts the agreed bar,
   verify-build failure) are escalations, not structural gates.** They fire only when their check
   finds something — a test that cannot do its job (*inadequate* / always-green, or *unsatisfiable* /
-  never-green) that the audit's one round of automatic fixes can't settle; a review finding whose fix collides with a protected test or an accepted conflict; a
+  never-green) that the audit's one round of automatic fixes can't settle, or a criterion the
+  approved plan can't meet as written (*conflicted*); a review finding whose fix collides with a protected test or an accepted conflict; a
   falsified or unverifiable build. A clean run never sees any of them. Everything that can go wrong funnels to a red node — fail-closed, with no path that resolves
   a doubt in the flow's own favour.
 - **A `weak` (red-by-absence) audit verdict — unavoidable for a net-new pure symbol — does not fire
