@@ -52,7 +52,7 @@ test or a conflicted criterion, with the audit's demonstration:
 `falsified` or `couldn't-verify` → ask via AskUserQuestion:
 > "verify-build could not confirm the change: `<one-line reason>`. How do you want to proceed?"
 > - **Retry the build** — hand the named criteria back to the builder as a fix task (same `base`),
->   then spawn a new `/verify-build`.
+>   fixed as a class (below), then spawn a new `/verify-build`.
 > - **Amend the test** — *only* when the defect is in the test: a bad regex, an assertion pinned to
 >   a value this task legitimately changes, a prior task's protected test this change contradicts.
 >   Commit the test change on its own and record the amendment as at step 8, `base` unchanged, with
@@ -60,19 +60,27 @@ test or a conflicted criterion, with the audit's demonstration:
 >   new `/verify-build`.
 > - **Proceed to the gate with the gap noted** — carry the verdict to the REVIEW gate as it stands.
 > - **Abandon** — stop and report why. No PR.
+> - **Rethink the fix** — in place of *Retry the build*, once the same criterion has failed twice.
 > - **Start over** — only when a failure repeats on a wrong premise; see *Start over* below.
+
+**A retry fixes the class, not the input that failed.** The verifier reports the cases it found, not
+all there are. Before changing code, list the other inputs, states and routes that could break the
+same criterion, and try each against the build. Fix every one that fails, within the approved scope,
+with a test for each in an unprotected file. The fix's Decision Log names what was tried.
 
 No retry budget — each retry is the human's choice. Order the options to fit the verdict:
 - **Unsatisfiable test** → lead with *Amend*, and put the test and the proof that no conforming
   build passes it in the question.
 - **Any other `couldn't-verify` where the build is not implicated** — a criterion the verifier
   couldn't reach → lead with *Proceed*, naming the criterion and what would check it.
-- **Two `falsified` passes in a row** → before offering another retry, read the archived
-  verdicts, write down the one assumption both builds shared and where it came from (the code, the
-  plan, or something from before the flow), and make an observation that would come out
-  differently if it were false. Put both in the question. When the second failure repeats the first
-  (the same criterion, the same cause) and the observation shows the assumption wrong, add
-  **Start over** and lead with it.
+- **Two `falsified` passes in a row, or the same criterion falsified twice** → before offering
+  another retry, read the archived verdicts, write down the one assumption both builds shared and
+  where it came from (the code, the plan, or something from before the flow), and make an
+  observation that would come out differently if it were false. Put both in the question.
+- **The same criterion falsified twice, even by a different cause** → also lead with **Rethink
+  the fix**: a different approach to that criterion, not another case patched, reviewed as an
+  increment. When the observation above shows the assumption wrong, add **Start over** and lead with
+  that instead.
 
 A retry that only fixes the named criteria needs no second review; for one that reworks materially
 more, say so and re-review the increment before the gate (step 8's round 2+).

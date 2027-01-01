@@ -51,7 +51,7 @@ flowchart TD
     VCHK -->|yes| RG
     VCHK -->|"falsified / couldn't-verify"| VESC
 
-    VESC["⏸ ask — HUMAN<br/>retry build / amend the test / proceed with gap noted / abandon / start over"]:::human
+    VESC["⏸ ask — HUMAN<br/>retry build, or rethink the fix on a repeat / amend the test / proceed with gap noted / abandon / start over"]:::human
     VESC -->|retry| BUILD
     VESC -->|"amend the test<br/>(base held still)"| VB
     VESC -->|"proceed with gap noted"| RG

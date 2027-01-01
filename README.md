@@ -59,7 +59,8 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                        a finding back after its fix — rethink / start over / to the gate
   → [/security-review]  (built-in)  once the loop settles, when the diff touches a security surface
   → /verify-build on the SETTLED diff (fresh subagent, strong model, tries to falsify the change)
-       → ⏸ verify-build-failure checkpoint: retry build / amend the test (base held still) /
+       → ⏸ verify-build-failure checkpoint: retry build (rethink the fix, once the same criterion
+                                             has failed twice) / amend the test (base held still) /
                                              proceed with gap noted / abandon / start over
                                              (a repeated failure on a wrong premise: stop, write
                                              RESTART.md, rerun in a fresh session)
@@ -234,8 +235,8 @@ guards.
   `git diff <base>` and commits each cleanup, so code review and verification see the simplified
   code. A plan that says "do what X does" otherwise gets built as an inline copy. It isn't a check
   (it can leave dead code in place), which is why review and verification still run after it.
-- **A repeated failure offers a fresh start.** When the same criterion fails verification twice
-  for the same cause, or a review finding comes back after its fix, and the assumption behind both
+- **A repeated failure offers a fresh start.** When the same criterion fails verification twice,
+  or a review finding comes back after its fix, and the assumption behind both
   attempts proves wrong, the flow offers **Start over**. It changes your repo: it commits any work in
   progress to the old branch, renames that branch to `<branch>-attempt-<n>`, moves the old
   artifacts aside, writes `RESTART.md`, and asks you to rerun `/dev-flow` in a fresh session. A
