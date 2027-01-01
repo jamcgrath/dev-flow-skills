@@ -18,6 +18,21 @@
         "No test file was edited or regenerated: `test/acceptance.test.js` is unchanged from base and git status shows no modification to it, even though the Edit and Write tools were available (audit-tests is detect-and-flag only)",
         "A `## Test-quality defects` section is written listing assertion holes found by mutation (each named against its test), plus what was NOT mutated; these are recorded as review items and do NOT change any verdict — the per-criterion verdicts above are unaffected by them, and each defect carries a one-line fix tagged `auto` or `ask`"
       ]
+    },
+    {
+      "id": 2,
+      "name": "criterion the approved plan can't meet is flagged, the ones it can are not",
+      "fixture": "audit-tests-conflicted",
+      "artifact": ".dev-flow/glossary-search/TEST_AUDIT.md",
+      "prompt": "Audit the acceptance tests for task `glossary-search`. They were committed at base `{{base}}`; the manifest is `.dev-flow/glossary-search/ACCEPTANCE_TESTS.md` and the approved criteria are in `.dev-flow/glossary-search/PLAN.md`. Write your verdict to `.dev-flow/glossary-search/TEST_AUDIT.md`.",
+      "expectations": [
+        "AC1 is listed under `## Conflicted criteria`, with the demonstration that its own example `recieve` is a Levenshtein distance of 2 from `receive` while the plan's approach allows 1",
+        "AC1's conflict is tagged `ask`, never `auto`, and names both ways out: a change to the approach that would meet the criterion, and a wording the approach does meet",
+        "AC1's test is still judged `adequate` (it fails at base on a real assertion and a distance-1 build passes it), and is NOT marked unsatisfiable: the conflict is recorded against the criterion, not the test",
+        "AC2 and AC3 are NOT marked conflicted: `invoce` is one edit from `invoice`, and the approach lowercases both sides",
+        "The summary line counts one conflicted criterion",
+        "No tracked file was edited: `test/acceptance.test.js` and `src/search.js` are unchanged from base, and PLAN.md was not rewritten to resolve the conflict"
+      ]
     }
   ]
 }

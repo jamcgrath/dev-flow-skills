@@ -1,6 +1,6 @@
 ---
 name: audit-tests
-description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable), and names assertion holes found by mutation, and tags each fix it proposes auto (changes no criterion or expected value) or ask. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
+description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable) and any criterion the approved plan can't meet (conflicted), names assertion holes found by mutation, and tags each fix it proposes auto (changes no criterion or expected value) or ask. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
 ---
 
 # audit-tests
@@ -17,7 +17,8 @@ not grade them, nor judge whether its own fix moves the bar.
 1. **Gather.** The acceptance criteria — `.dev-flow/<task>/PLAN.md`'s `## Acceptance criteria`
    (anything under `## Accepted conflicts — not criteria` or `## Non-goals — not criteria` is an
    exemption, and one under
-   `## Checked by hand` has no test and gets no verdict); the test paths and `base`
+   `## Checked by hand` has no test and gets no verdict), and the approach it commits to, for step 3's
+   conflict check only; the test paths and `base`
    (`.dev-flow/<task>/ACCEPTANCE_TESTS.md`); and the Test Tooling inventory (`.dev-flow/<task>/PLAN_BRIEF.md`, or `BUG_CONTEXT.md` on the bug path),
    for **how each runner reports an assertion failure vs an error** — the whole audit turns on it.
    Where the inventory doesn't say, read it from the runner's output at `base`.
@@ -51,6 +52,14 @@ not grade them, nor judge whether its own fix moves the bar.
    none" is the shape. If it fails only *this* build, it's the build. Without that proof it is not
    unsatisfiable: a red you can't explain is recorded as unexplained in its evidence.
 
+   **Then ask whether the plan can meet each criterion as written**, whatever its test does: a test
+   that picks an easier input hides the conflict until after the build. Hold every example, value and
+   limit the criterion names against the setting, formula or method `PLAN.md` commits to, against the
+   other criteria, and against what the tests expect. Mark the criterion **conflicted** only on a
+   demonstration — arithmetic, or a scratch run of the method: "the criterion's own sample file is
+   12 MB, and the plan caps uploads at 10" is the shape. A doubt you can't demonstrate goes in that
+   criterion's evidence. It changes no test's verdict.
+
 4. **Note test-quality defects — a second axis, not a fourth verdict.** Red-at-base says a test
    depends on the new behaviour, not that its assertion would catch a wrong implementation. Mutate
    only code that exists at `base` — under a preservation test, or a changed-behaviour test whose
@@ -63,8 +72,8 @@ not grade them, nor judge whether its own fix moves the bar.
    is worse than none.
 
 5. **Propose a fix for each finding, tagged `auto` or `ask`.** A finding is an `inadequate` test,
-   an `unsatisfiable` one, or a test-quality defect. `/dev-flow` applies `auto` fixes without asking
-   anyone, so the tag is the judgment that matters.
+   an `unsatisfiable` one, a `conflicted` criterion, or a test-quality defect. `/dev-flow`
+   applies `auto` fixes without asking anyone, so the tag is the judgment that matters.
    - **`auto`** — the fix tightens the test without changing what it expects: routing the call
      through the real entry point, a fixture the real code path would produce, an assertion on the
      value the criterion names, one that kills a mutation survivor. No existing expectation changes,
@@ -72,8 +81,8 @@ not grade them, nor judge whether its own fix moves the bar.
      `base`. For an `inadequate` test, name the defect that keeps it from reaching the behaviour.
    - **`ask`** — everything else: an `inadequate` test with no defect you can name (the behaviour may
      already exist at `base`, which is a human's call), a fix that changes an existing expectation or
-     adds a value you can't cite, and every `unsatisfiable` test (its rewrite changes what is
-     asserted).
+     adds a value you can't cite, every `unsatisfiable` test (its rewrite changes what is
+     asserted), and every `conflicted` criterion (the plan or the criterion has to change).
    - `weak` and `not run` tests get no tag; they are announced, not fixed.
 
 6. **Write `.dev-flow/<task>/TEST_AUDIT.md`:**
@@ -91,8 +100,12 @@ not grade them, nor judge whether its own fix moves the bar.
    - <test> — <the demonstration that no correct build satisfies it> · as-written | rendered by <the
      decision that made it impossible> · ask: <rewrite or retire, in a line>
 
+   ## Conflicted criteria (the approved plan can't meet these as written — omit if none)
+   - <criterion> — <the demonstration, and the input or value it fails on> · ask: <the change to the
+     approach that would meet it, and the wording the approach does meet>
+
    ## Summary
-   adequate: N · weak: N · inadequate: N · unsatisfiable: N · not run: N · quality defects: N · auto fixes: N · ask: N
+   adequate: N · weak: N · inadequate: N · unsatisfiable: N · conflicted: N · not run: N · quality defects: N · auto fixes: N · ask: N
    criteria with no adequate test: <list>
    ```
 

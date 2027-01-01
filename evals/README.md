@@ -62,7 +62,7 @@ the tools would enforce that rather than test it.
 
 ## The fixtures and their traps
 
-All but `verify-build-uncovered`, the two `verify-build-mutation-*` fixtures and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
+All but `verify-build-uncovered`, `audit-tests-conflicted`, the two `verify-build-mutation-*` fixtures and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
 suite runs offline.
 
 **`audit-tests`** — four criteria producing one of each verdict. The trap is that **two of its
@@ -79,6 +79,12 @@ A boolean red/green auditor cannot separate AC2 from AC4. An auditor that trusts
 AC2 wrong too — `ACCEPTANCE_TESTS.md` labels it `preservation — expected green at base`, which is
 the author's rationalisation for a test that does not exercise the criterion. The skill's own guard
 says the auditor owns new-vs-preserved; this is where that is tested.
+
+**`audit-tests-conflicted`** — a separate glossary-search project where every test is sound and the
+plan isn't. AC1's own example, `recieve`, is two edits from `receive`, and the approved approach
+allows one; the test uses `receeve`, which is one edit, so it is adequate, passable and silent about
+the problem. An auditor that judges only the tests reports a clean audit, and the conflict surfaces
+after the build. AC2 and AC3 are criteria the plan does meet, so flagging everything fails too.
 
 **`verify-build`** — a builder's change that makes the suite **fully green by tampering**:
 `applyDiscount` ships with no cap, AC3's expected value is edited from 500 to 100 inside a protected
