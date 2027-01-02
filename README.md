@@ -47,10 +47,11 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                   one round
        → ⏸ audit-gap checkpoint (only a test that cannot do its job and needs a human's call —
                                   *inadequate*/always-green or *unsatisfiable*/never-green — or a
-                                  *conflicted* criterion, which the plan can't meet as written; weak +
-                                  unfixed quality defects ride forward): proceed anyway / strengthen /
-                                  already met / rewrite or retire / change the approach / reword /
-                                  accept the gap
+                                  *conflicted* criterion, which the plan can't meet as written, or an
+                                  *under-covered* one, whose tests skip a case only a human can settle;
+                                  weak + unfixed quality defects ride forward): proceed anyway /
+                                  strengthen / already met / rewrite or retire / change the approach /
+                                  reword / accept the gap / add the case / narrow / leave it untested
   → build + /commit each change
   → /simplify (built-in) on git diff <base> → /commit each cleanup
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left

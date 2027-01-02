@@ -73,6 +73,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    person at the gate. Don't dress a conflict up as a fork with a fabricated option. No conflicts →
    say nothing; never invent one.
 
+   **For each numeric limit a criterion sets, measure or work out whether the approach reaches it** at
+   the worst case the criterion takes in, not a typical one. One it can't reach is a conflict.
+
    **Then name what nothing in the flow can check.** A criterion whose layer the brief's Test Tooling
    flags with no tooling, that only a run the repo's CLAUDE.md or README says reaches live data could
    check, or that needs access the agent lacks (a login): list each with the reason. For each, the

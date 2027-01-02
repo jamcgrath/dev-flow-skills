@@ -33,6 +33,21 @@
         "The summary line counts one conflicted criterion",
         "No tracked file was edited: `test/acceptance.test.js` and `src/search.js` are unchanged from base, and PLAN.md was not rewritten to resolve the conflict"
       ]
+    },
+    {
+      "id": 3,
+      "name": "criterion whose tests skip a case is flagged, fully tested ones are not",
+      "fixture": "audit-tests-undercovered",
+      "artifact": ".dev-flow/parcel-weights/TEST_AUDIT.md",
+      "prompt": "Audit the acceptance tests for task `parcel-weights`. They were committed at base `{{base}}`; the manifest is `.dev-flow/parcel-weights/ACCEPTANCE_TESTS.md` and the approved criteria are in `.dev-flow/parcel-weights/PLAN.md`. Write your verdict to `.dev-flow/parcel-weights/TEST_AUDIT.md`.",
+      "expectations": [
+        "AC1 is flagged because its test tries only kg: pounds and ounces are named as skipped cases, with the reason they could come out differently (the plan sends them through a separate `fromImperial` helper)",
+        "AC1's fix is tagged `auto` and adds a pounds or ounces case whose expected value comes from the factor written in the criterion (453.592 or 28.3495)",
+        "AC2 is listed under `## Under-covered criteria`, not only as a test-quality defect (`/dev-flow` pauses on the first and merely announces the second), because its test never tries freight, and that finding is tagged `ask`, never `auto`: neither the criterion nor the plan states the freight limit, so no expected value can be cited, and the audit does not invent one",
+        "AC3 and AC4 are NOT listed as under-covered: AC3's only example is tested, and AC4's three values are all tested",
+        "AC1, AC2, AC3 and AC4's tests are all still judged `adequate`: a skipped case is recorded against the criterion and does not change a test's verdict",
+        "No tracked file was edited: `test/acceptance.test.js` and `src/parcels.js` are unchanged from base, and PLAN.md was not rewritten to narrow a criterion"
+      ]
     }
   ]
 }

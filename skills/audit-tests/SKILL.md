@@ -1,6 +1,6 @@
 ---
 name: audit-tests
-description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable) and any criterion the approved plan can't meet (conflicted), names assertion holes found by mutation, and tags each fix it proposes auto (changes no criterion or expected value) or ask. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
+description: Audit just-authored acceptance tests before the build, as a fresh subagent. A real test for new behaviour must fail at base on an assertion; judges each test adequate, weak or inadequate, proves any test no correct build can pass (unsatisfiable) and any criterion the approved plan can't meet (conflicted), names the cases a criterion covers that its tests skip (under-covered) and the assertion holes found by mutation, and tags each fix it proposes auto (changes no criterion or expected value) or ask. Writes .dev-flow/<task>/TEST_AUDIT.md and never edits a test. Invoked by /dev-flow between the acceptance-test commit and the build. Non-interactive.
 ---
 
 # audit-tests
@@ -60,6 +60,14 @@ not grade them, nor judge whether its own fix moves the bar.
    12 MB, and the plan caps uploads at 10" is the shape. A doubt you can't demonstrate goes in that
    criterion's evidence. It changes no test's verdict.
 
+   **Then compare what each new or changed criterion covers with what its tests try.** List the cases
+   its words take in — everything it names, each member of a plural, an "every" or an "any", both ends
+   of a range or limit — beside the cases the tests run. The criterion is **under-covered** when the
+   tests skip a case it takes in that could come out differently, and you can say why: another branch,
+   component, table row, mode or boundary. "Covers every export format; tried CSV; PDF has its own
+   writer" is the shape. Another value down the same path is not a gap, nor is a range a property test
+   covers, nor a case you already listed as the conflict. It changes no test's verdict.
+
 4. **Note test-quality defects — a second axis, not a fourth verdict.** Red-at-base says a test
    depends on the new behaviour, not that its assertion would catch a wrong implementation. Mutate
    only code that exists at `base` — under a preservation test, or a changed-behaviour test whose
@@ -72,16 +80,18 @@ not grade them, nor judge whether its own fix moves the bar.
    is worse than none.
 
 5. **Propose a fix for each finding, tagged `auto` or `ask`.** A finding is an `inadequate` test,
-   an `unsatisfiable` one, a `conflicted` criterion, or a test-quality defect. `/dev-flow`
-   applies `auto` fixes without asking anyone, so the tag is the judgment that matters.
+   an `unsatisfiable` one, a `conflicted` or `under-covered` criterion, or a test-quality defect.
+   `/dev-flow` applies `auto` fixes without asking anyone, so the tag is the judgment that matters.
    - **`auto`** — the fix tightens the test without changing what it expects: routing the call
      through the real entry point, a fixture the real code path would produce, an assertion on the
-     value the criterion names, one that kills a mutation survivor. No existing expectation changes,
+     value the criterion names, one that kills a mutation survivor, a skipped case of an
+     `under-covered` criterion. No existing expectation changes,
      and any expected value the fix adds is cited from the criterion's text or from behaviour at
      `base`. For an `inadequate` test, name the defect that keeps it from reaching the behaviour.
    - **`ask`** — everything else: an `inadequate` test with no defect you can name (the behaviour may
      already exist at `base`, which is a human's call), a fix that changes an existing expectation or
-     adds a value you can't cite, every `unsatisfiable` test (its rewrite changes what is
+     adds a value you can't cite, a skipped case whose expected value the criterion doesn't settle or
+     that no test here can reach, every `unsatisfiable` test (its rewrite changes what is
      asserted), and every `conflicted` criterion (the plan or the criterion has to change).
    - `weak` and `not run` tests get no tag; they are announced, not fixed.
 
@@ -104,8 +114,14 @@ not grade them, nor judge whether its own fix moves the bar.
    - <criterion> — <the demonstration, and the input or value it fails on> · ask: <the change to the
      approach that would meet it, and the wording the approach does meet>
 
+   ## Under-covered criteria (its tests skip a case it takes in — omit if none)
+   - <criterion> — covers: <cases> · tried: <cases> · skipped: <case, and why it could come out
+     differently> · auto: <the case to add, and its cited expected value> | ask: <what has to be
+     settled, and the narrower wording the tests do cover>
+     (one line per tag when a criterion has both)
+
    ## Summary
-   adequate: N · weak: N · inadequate: N · unsatisfiable: N · conflicted: N · not run: N · quality defects: N · auto fixes: N · ask: N
+   adequate: N · weak: N · inadequate: N · unsatisfiable: N · conflicted: N · under-covered: N · not run: N · quality defects: N · auto fixes: N · ask: N
    criteria with no adequate test: <list>
    ```
 
