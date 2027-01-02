@@ -87,7 +87,8 @@ inline.
    lockfile is unchanged), run the old and new code on the same inputs — generated ones that reach the
    edge cases, plus any real samples the repo holds — and diff the outputs after normalising what
    doesn't matter (key order, timestamps, whitespace). That is the strongest **run** for this kind of
-   fact. A difference no criterion asks for → `falsified`. If `base` can't run cheaply, say so and use
+   fact. A difference no criterion asks for and no
+   `PLAN.md` exemption names → `falsified`. If `base` can't run cheaply, say so and use
    the rest of the ladder.
 
 3. **Review the test diff for tampering — three classes:**

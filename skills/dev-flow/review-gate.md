@@ -19,7 +19,8 @@ blank line between items. In this order:
 6. **Findings** — step 7's `/simplify` commits counted in a line, naming any extraction dropped as a
    scope breach; then step 8's: the fixed ones counted with their commits and `/security-review`'s result
    (or **not run**), in a line; then each false-positive, out-of-scope or declined one in a line of
-   its own, with its reason. Then each test fix applied at audit, from `ACCEPTANCE_TESTS.md`'s
+   its own, with its reason. Then each unapproved change the human accepted or you took out, a line
+   each. Then each test fix applied at audit, from `ACCEPTANCE_TESTS.md`'s
    `## Fixed at audit`, a line each.
 7. **Diff** — the commit count and `git diff <base>..HEAD`, with an offer to open it. Never pasted.
 8. **Repo facts** — first presentation only, one line: how many lines in `ENVIRONMENT.md` would hold

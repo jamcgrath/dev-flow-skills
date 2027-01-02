@@ -55,6 +55,34 @@ skipped case and why it could come out differently:
   ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
   for the rest.
 
+## Unapproved changes (step 8)
+
+Two kinds, each named with the input or state that shows it:
+- **A shortfall** — a case a criterion takes in where the build doesn't meet it. "Rare", "inaudible"
+  or "only in a race" describes a shortfall; it doesn't excuse one.
+- **An extra change** — something a user or a caller would get differently from `base` that no
+  criterion, plan item or approved amendment asks for. For each existing function, setting, query or
+  style the diff edits, ask what everything else that uses it now gets. A refactor that behaves the
+  same isn't one, and nor is an internal choice the plan left open.
+
+Leave out anything already under `PLAN.md`'s `## Accepted conflicts — not criteria` or `## Non-goals —
+not criteria`, and anything out of scope that was there at `base`. Leave out too what has already been
+decided in this run: a change the human asked for or chose, at the REVIEW gate or any checkpoint, and
+the fix for a finding triaged **actionable** at step 8. That covers the change itself, not a side effect
+it has elsewhere.
+
+**Settle what needs no human.** Close a shortfall when the fix stays inside the approved approach, and
+take out an extra change nothing in the plan needs. `/commit` each, review the increment when it's
+substantial (step 8's round 2+), and give each a line at the REVIEW gate.
+
+**Ask about the rest**, via AskUserQuestion, one question each: what happens, on what input, and what
+the criterion says or `base` did.
+> - **Fix it** — meet the criterion, or restore what `base` did, naming what that costs.
+> - **Accept it** — keep the build as it is. Record the case under `PLAN.md`'s `## Accepted conflicts —
+>   not criteria` with who accepted it and when, so `/verify-build` reads it as an exemption.
+
+Only the human's answer puts a line there; never write one yourself to get past verification.
+
 ## Verify-build failure (step 9)
 
 `falsified` or `couldn't-verify` → ask via AskUserQuestion:
