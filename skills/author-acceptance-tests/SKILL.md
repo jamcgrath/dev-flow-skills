@@ -28,7 +28,9 @@ manifest; you don't implement the feature.
    - **CLI / library** → invoke and assert on output and exit code
 
    **Cover every surface a criterion names.** *Mobile and desktop*, several renderers or pages, each
-   variant: a test per instance, or that instance recorded `unverifiable` with a reason.
+   variant: a test per instance, or that instance recorded `unverifiable` with a reason. The same goes
+   for the cases its words take in: for an "every", an "any", a plural or a limit, test each case that
+   could come out differently (another branch, component, mode or boundary), not one that stands for all.
 
    `data-testid`s are for the UI layer only. Use the frameworks the inventory says the repo has
    (Vitest, not Jest, if that's what's there) and never introduce one: a layer with **no tooling** is

@@ -22,6 +22,7 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
   → build + commit each change → simplify + commit
   → code-review → triage → fix + commit → re-review if substantial · ⏸ needs-decision
      · + security-review once the loop settles, when the diff touches a security surface
+     · + unapproved-change check before each verify-build · ⏸ needs-decision
   → verify-build (fresh subagent) · ⏸ verify-build failure
   → ⏸ REVIEW gate → change requested? back through verify-build to this gate
   → pr
@@ -72,6 +73,9 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    state which constraints collide, what the plan does about it, and who owns the call if not the
    person at the gate. Don't dress a conflict up as a fork with a fabricated option. No conflicts →
    say nothing; never invent one.
+
+   **For each numeric limit a criterion sets, measure or work out whether the approach reaches it** at
+   the worst case the criterion takes in, not a typical one. One it can't reach is a conflict.
 
    **Then name what nothing in the flow can check.** A criterion whose layer the brief's Test Tooling
    flags with no tooling, that only a run the repo's CLAUDE.md or README says reaches live data could
@@ -220,6 +224,12 @@ skill can honour; if the PLAN gate is unwanted, don't invoke `/dev-flow`.
    run it.** It reviews `git diff origin/HEAD...`, so first check `git rev-parse --verify
    origin/HEAD`: where that doesn't resolve it reviews nothing — report **not run**, never clean.
    Triage its findings as above.
+
+   **Then, before every `/verify-build` spawn, look for anything nobody approved** in the commits
+   since the last such check (the first time, since `base`): a place the build falls short of a
+   criterion, or a behaviour change no criterion or plan item asks for. Read each Decision Log's
+   Trade-offs and Assumptions, and the diff itself. A trade-off noted in a commit message is not an
+   approval. Found one → `checkpoints.md`, *Unapproved changes*; none → go on, saying nothing.
 
 9. **Verify the settled diff.** Spawn `/verify-build` as a **fresh subagent with no build context**,
    at a **strong model regardless of diff size**. Its prompt carries `<task>` and `base` (from

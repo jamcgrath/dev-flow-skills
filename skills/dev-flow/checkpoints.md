@@ -7,14 +7,17 @@ file holds what to do once it has.
 
 The audit tags each fix it proposes `auto` (it changes no criterion or expected value) or `ask`.
 Where the table says ask, use AskUserQuestion, naming the flagged criteria — for an unsatisfiable
-test or a conflicted criterion, with the audit's demonstration:
+test or a conflicted criterion, with the audit's demonstration; for an under-covered one, with the
+skipped case and why it could come out differently:
 
 | Finding | Pause? | Options |
 |---|---|---|
-| `inadequate` or an assertion hole, fix tagged `auto` | no | apply it — one round, below |
+| `inadequate`, `under-covered` or an assertion hole, fix tagged `auto` | no | apply it — one round, below |
 | `inadequate` — passes vacuously at `base`, fix tagged `ask` | ask | **Strengthen the tests first** · **Already met** · **Proceed anyway** |
 | `unsatisfiable` — no conforming build can pass it | ask | **Rewrite or retire them first** · **Proceed anyway** |
 | `conflicted` — the approved plan can't meet the criterion as written | ask | **Change the approach** · **Reword the criterion** · **Accept the gap** |
+| `under-covered` — a skipped case whose expected value the criterion doesn't settle, fix tagged `ask` | ask | **Add the case** · **Narrow the criterion** · **Leave it untested** |
+| `under-covered` — the expected value is settled, but no test here can reach the case | no | announce and proceed; `/verify-build` tries it |
 | `weak` — red only by absence | no | announce and proceed |
 | an assertion hole, fix tagged `ask` | no | announce and proceed |
 | `not run — reaches live data` | no | announce and proceed |
@@ -25,8 +28,9 @@ test or a conflicted criterion, with the audit's demonstration:
   record each applied fix under `## Fixed at audit` in `ACCEPTANCE_TESTS.md` (the test, the fix in
   a line, the strengthen commit). Re-audit as a new
   fresh subagent; after that, nothing is applied automatically: a test still `inadequate` or
-  `unsatisfiable`, or a criterion still `conflicted`, is asked about with the
-  options above, and a hole still open is announced.
+  `unsatisfiable`, or a criterion still `conflicted` or `under-covered` where the table says ask, is
+  asked about with the options above unless the human already settled that case, and a hole or any
+  other skipped case still open is announced.
 
 - **Strengthen / rewrite / retire:** hand the flagged tests back to `/author-acceptance-tests`.
   It re-commits them and **re-records the new sha as `base`**; then re-run `/audit-tests` as a
@@ -38,6 +42,10 @@ test or a conflicted criterion, with the audit's demonstration:
   under `## Accepted conflicts — not criteria`, and the rest of the criterion stands. A test that now
   asserts the wrong thing, or a changed criterion with no test for the change, goes back to
   `/author-acceptance-tests` and is re-audited as above.
+- **Under-covered criterion:** *Add the case* takes the expected value from the human's answer; write
+  it into the criterion's line in `PLAN.md`, then hand the case to `/author-acceptance-tests`.
+  *Narrow the criterion* edits that line to the wording the human chose. *Leave it untested* changes
+  nothing: the criterion still covers the case, so `/verify-build` tries it and can falsify on it.
 - **Already met:** the test passes because the behaviour already exists at `base`. Record the
   criterion under `## Already met at base` in `ACCEPTANCE_TESTS.md`.
 - **Proceed anyway:** record the criteria under `## Accepted at audit` in `ACCEPTANCE_TESTS.md`.
@@ -46,6 +54,34 @@ test or a conflicted criterion, with the audit's demonstration:
 - **No pause:** announce in one line and **name** the criteria rather than counting them
   ("`<criterion>` is weak — red by absence only"); more than three → name three and give a count
   for the rest.
+
+## Unapproved changes (step 8)
+
+Two kinds, each named with the input or state that shows it:
+- **A shortfall** — a case a criterion takes in where the build doesn't meet it. "Rare", "inaudible"
+  or "only in a race" describes a shortfall; it doesn't excuse one.
+- **An extra change** — something a user or a caller would get differently from `base` that no
+  criterion, plan item or approved amendment asks for. For each existing function, setting, query or
+  style the diff edits, ask what everything else that uses it now gets. A refactor that behaves the
+  same isn't one, and nor is an internal choice the plan left open.
+
+Leave out anything already under `PLAN.md`'s `## Accepted conflicts — not criteria` or `## Non-goals —
+not criteria`, and anything out of scope that was there at `base`. Leave out too what has already been
+decided in this run: a change the human asked for or chose, at the REVIEW gate or any checkpoint, and
+the fix for a finding triaged **actionable** at step 8. That covers the change itself, not a side effect
+it has elsewhere.
+
+**Settle what needs no human.** Close a shortfall when the fix stays inside the approved approach, and
+take out an extra change nothing in the plan needs. `/commit` each, review the increment when it's
+substantial (step 8's round 2+), and give each a line at the REVIEW gate.
+
+**Ask about the rest**, via AskUserQuestion, one question each: what happens, on what input, and what
+the criterion says or `base` did.
+> - **Fix it** — meet the criterion, or restore what `base` did, naming what that costs.
+> - **Accept it** — keep the build as it is. Record the case under `PLAN.md`'s `## Accepted conflicts —
+>   not criteria` with who accepted it and when, so `/verify-build` reads it as an exemption.
+
+Only the human's answer puts a line there; never write one yourself to get past verification.
 
 ## Verify-build failure (step 9)
 

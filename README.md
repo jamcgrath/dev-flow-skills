@@ -47,10 +47,11 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                   one round
        → ⏸ audit-gap checkpoint (only a test that cannot do its job and needs a human's call —
                                   *inadequate*/always-green or *unsatisfiable*/never-green — or a
-                                  *conflicted* criterion, which the plan can't meet as written; weak +
-                                  unfixed quality defects ride forward): proceed anyway / strengthen /
-                                  already met / rewrite or retire / change the approach / reword /
-                                  accept the gap
+                                  *conflicted* criterion, which the plan can't meet as written, or an
+                                  *under-covered* one, whose tests skip a case only a human can settle;
+                                  weak + unfixed quality defects ride forward): proceed anyway /
+                                  strengthen / already met / rewrite or retire / change the approach /
+                                  reword / accept the gap / add the case / narrow / leave it untested
   → build + /commit each change
   → /simplify (built-in) on git diff <base> → /commit each cleanup
   → /code-review (built-in) → triage → fix + /commit → re-review until nothing actionable is left
@@ -58,6 +59,9 @@ precisely because removing a gate isn't a setting — it changes the safety mode
                                        take it + amend the test / keep the agreed behaviour / narrow it;
                                        a finding back after its fix — rethink / start over / to the gate
   → [/security-review]  (built-in)  once the loop settles, when the diff touches a security surface
+  → unapproved-change check, before each verify-build: anything that falls short of a criterion or
+       changes behaviour nobody asked for, including trade-offs noted only in a commit
+       → ⏸ needs-decision checkpoint, for what can't be fixed or taken out: fix it / accept it
   → /verify-build on the SETTLED diff (fresh subagent, strong model, tries to falsify the change)
        → ⏸ verify-build-failure checkpoint: retry build (rethink the fix, once the same criterion
                                              has failed twice) / amend the test (base held still) /
@@ -235,6 +239,10 @@ guards.
   `git diff <base>` and commits each cleanup, so code review and verification see the simplified
   code. A plan that says "do what X does" otherwise gets built as an inline copy. It isn't a check
   (it can leave dead code in place), which is why review and verification still run after it.
+- **A noted trade-off isn't an approved one.** Before each verification the flow reads the branch's
+  Decision Logs and diff for anything that falls short of a criterion or changes behaviour nobody
+  asked for. It fixes or removes what it can and asks you about the rest; what you accept is written
+  into `PLAN.md`, where the verifier reads it as an exemption.
 - **A repeated failure offers a fresh start.** When the same criterion fails verification twice,
   or a review finding comes back after its fix, and the assumption behind both
   attempts proves wrong, the flow offers **Start over**. It changes your repo: it commits any work in

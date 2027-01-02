@@ -20,14 +20,14 @@ flowchart TD
     AT["author-acceptance-tests<br/>write + commit tests (= base)"]:::testint --> AUD
     AUD["audit-tests · FRESH subagent<br/>red-before-green adequacy"]:::testint --> AGCHK
 
-    AGCHK{"a test that cannot do its job?<br/><i>inadequate</i> (always green) or<br/><i>unsatisfiable</i> (never green)<br/>or a <i>conflicted</i> criterion (the plan can't meet it)"}:::testint
+    AGCHK{"a test that cannot do its job?<br/><i>inadequate</i> (always green) or<br/><i>unsatisfiable</i> (never green)<br/>or a <i>conflicted</i> criterion (the plan can't meet it)<br/>or an <i>under-covered</i> one (its tests skip a case)"}:::testint
     AGCHK -->|"auto fixes, first round only<br/>(no criterion or expected value changes)"| AT
-    AGCHK -->|"inadequate needing a human / unsatisfiable /<br/>conflicted, or any still there after the round"| AESC
+    AGCHK -->|"inadequate needing a human / unsatisfiable /<br/>conflicted / under-covered needing a human,<br/>or any still there after the round"| AESC
     AGCHK -->|"clean, or weak / unfixed quality<br/>defects only (both ride forward)"| BUILD
 
-    AESC["⏸ ask — HUMAN<br/>proceed anyway / strengthen / already met (inadequate)<br/>rewrite or retire (unsatisfiable)<br/>change the approach / reword / accept the gap (conflicted)"]:::human
-    AESC -->|"strengthen / rewrite / reword"| AT
-    AESC -->|"proceed anyway / change the approach / accept the gap"| BUILD
+    AESC["⏸ ask — HUMAN<br/>proceed anyway / strengthen / already met (inadequate)<br/>rewrite or retire (unsatisfiable)<br/>change the approach / reword / accept the gap (conflicted)<br/>add the case / narrow / leave it untested (under-covered)"]:::human
+    AESC -->|"strengthen / rewrite / reword / add the case"| AT
+    AESC -->|"proceed anyway / change the approach / accept the gap /<br/>narrow / leave it untested"| BUILD
 
     BUILD["Build + commit each change"]:::always --> SIMP
 
@@ -40,10 +40,15 @@ flowchart TD
     TRI -->|"needs-decision"| RESC
     TRI -->|"nothing actionable left<br/>(false-positives + out-of-scope ride forward)"| SEC
 
-    RESC["⏸ ask — HUMAN<br/>the fix contradicts the agreed bar<br/>take it + amend the test / keep the agreed behaviour / narrow it"]:::human
+    RESC["⏸ ask — HUMAN<br/>the fix contradicts the agreed bar<br/>take it + amend the test / keep the agreed behaviour / narrow it<br/><br/>or a change nobody approved<br/>fix it / accept it"]:::human
     RESC --> CR
 
-    SEC["+ security review<br/>once the loop settles, if the diff<br/>touches a security surface"]:::always --> VB
+    SEC["+ security review<br/>once the loop settles, if the diff<br/>touches a security surface"]:::always --> UNA
+
+    UNA{"anything nobody approved?<br/>short of a criterion, or an extra change"}:::always
+    UNA -->|"fixable in scope → fix + commit"| CR
+    UNA -->|"needs a human"| RESC
+    UNA -->|"no"| VB
 
     VB["verify-build · FRESH subagent · strong model<br/>tries to falsify the SETTLED diff"]:::testint --> VCHK
 
@@ -53,7 +58,7 @@ flowchart TD
 
     VESC["⏸ ask — HUMAN<br/>retry build, or rethink the fix on a repeat / amend the test / proceed with gap noted / abandon / start over"]:::human
     VESC -->|retry| BUILD
-    VESC -->|"amend the test<br/>(base held still)"| VB
+    VESC -->|"amend the test<br/>(base held still)"| UNA
     VESC -->|"proceed with gap noted"| RG
     VESC -->|abandon| STOP
     VESC -->|"start over<br/>(repeated failure, wrong premise)"| RESTART
@@ -87,8 +92,9 @@ flowchart TD
   verify-build failure) are escalations, not structural gates.** They fire only when their check
   finds something — a test that cannot do its job (*inadequate* / always-green, or *unsatisfiable* /
   never-green) that the audit's one round of automatic fixes can't settle, or a criterion the
-  approved plan can't meet as written (*conflicted*); a review finding whose fix collides with a protected test or an accepted conflict; a
-  falsified or unverifiable build. A clean run never sees any of them. Everything that can go wrong funnels to a red node — fail-closed, with no path that resolves
+  approved plan can't meet as written (*conflicted*), or one whose tests skip a case only a human can
+  settle (*under-covered*); a review finding whose fix collides with a protected test or an accepted
+  conflict, or a shortfall or extra change nobody approved; a falsified or unverifiable build. A clean run never sees any of them. Everything that can go wrong funnels to a red node — fail-closed, with no path that resolves
   a doubt in the flow's own favour.
 - **A `weak` (red-by-absence) audit verdict — unavoidable for a net-new pure symbol — does not fire
   the audit-gap pause,** and neither does a test-quality defect such as a mutation survivor (the

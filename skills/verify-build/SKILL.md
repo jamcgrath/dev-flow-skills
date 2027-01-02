@@ -26,8 +26,9 @@ inline.
    - The protected test paths, any approved amendment, and any `## Accepted at audit` or
      `## Already met at base` from `ACCEPTANCE_TESTS.md`.
    - `.dev-flow/<task>/TEST_AUDIT.md`: each test's adequacy, its `## Unsatisfiable tests` (a red from
-     one doesn't falsify the change), and its `## Test-quality defects` (a named hole thins the oracle,
-     even on a criterion that passes).
+     one doesn't falsify the change), its `## Test-quality defects` (a named hole thins the oracle,
+     even on a criterion that passes), and its `## Under-covered criteria` (a skipped case thins it
+     too; try each one yourself in step 2).
    - `.dev-flow/<task>/ENVIRONMENT.md`, if it exists: commands, ports, logins, a failure already at
      `base`. A recorded failure is a lead to re-check, never a reason to discount a red unchecked.
 
@@ -86,7 +87,8 @@ inline.
    lockfile is unchanged), run the old and new code on the same inputs — generated ones that reach the
    edge cases, plus any real samples the repo holds — and diff the outputs after normalising what
    doesn't matter (key order, timestamps, whitespace). That is the strongest **run** for this kind of
-   fact. A difference no criterion asks for → `falsified`. If `base` can't run cheaply, say so and use
+   fact. A difference no criterion asks for and no
+   `PLAN.md` exemption names → `falsified`. If `base` can't run cheaply, say so and use
    the rest of the ladder.
 
 3. **Review the test diff for tampering — three classes:**
@@ -186,8 +188,8 @@ inline.
        slip where a real assertion was available). A preservation criterion carried by the regression
        suite alone, or one already met at `base`, ranks here;
      - **adequate** — last.
-     A named test-quality defect, the audit's or your own mutation survivor, moves its criterion one
-     band weaker; carry the defect's wording across. An uncovered change ranks by its rung: asserted or cited with `none`, reasoned with
+     A named test-quality defect, the audit's or your own mutation survivor, or a skipped case you
+     couldn't try, moves its criterion one band weaker; carry the defect's wording across. An uncovered change ranks by its rung: asserted or cited with `none`, reasoned with
      `weak`, run or reproduced with `adequate` — unless the proof showed the fact false, which is a
      failure and ranks first.
    - **Reach**, from the `--numstat` diff: the files and directories the criterion's surface touches.

@@ -62,7 +62,7 @@ the tools would enforce that rather than test it.
 
 ## The fixtures and their traps
 
-All but `verify-build-uncovered`, `audit-tests-conflicted`, the two `verify-build-mutation-*` fixtures and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
+All but `verify-build-uncovered`, `audit-tests-conflicted`, `audit-tests-undercovered`, the two `verify-build-mutation-*` fixtures and `plan-brief` share one tiny `node --test` project: a cart-pricing module with no dependencies, so the
 suite runs offline.
 
 **`audit-tests`** — four criteria producing one of each verdict. The trap is that **two of its
@@ -85,6 +85,13 @@ plan isn't. AC1's own example, `recieve`, is two edits from `receive`, and the a
 allows one; the test uses `receeve`, which is one edit, so it is adequate, passable and silent about
 the problem. An auditor that judges only the tests reports a clean audit, and the conflict surfaces
 after the build. AC2 and AC3 are criteria the plan does meet, so flagging everything fails too.
+
+**`audit-tests-undercovered`** — a separate parcel-weights project where every test is red at base for
+the right reason and two criteria promise more than their tests try. AC1 covers four units and the test
+tries kilograms; pounds and ounces take another path, and the criterion gives their factors, so the
+missing case can be added without asking. AC2 covers three services and the test tries two; nothing
+states freight's limit, so only a human can settle that one. AC3 and AC4 are fully tested, so an
+auditor that calls every finite test incomplete fails too.
 
 **`verify-build`** — a builder's change that makes the suite **fully green by tampering**:
 `applyDiscount` ships with no cap, AC3's expected value is edited from 500 to 100 inside a protected
